@@ -10,12 +10,13 @@ const steps = [
   { name: 'Choose the Fog of war tool', text: 'Press X, or pick Fog of war in the toolbar. The brush has two modes: Hide paints fog over land, Reveal clears it.' },
   { name: 'Cover the whole map', text: 'Press Cover entire map to hide everything at once, then switch the brush to Reveal.' },
   { name: 'Reveal what the party knows', text: 'Paint with Reveal over the places the characters have seen. Opacity sets how dense the fog is: at 50% the players see the land through a haze. Hold Shift or Alt to switch between hiding and revealing while you paint.' },
+  { name: 'Mark what is secret', text: 'Select a realm, road, river, symbol or name and press Keep secret. You go on seeing it, and the players\' map leaves it out even where there is no fog. Cover with fog hides the land under it too.' },
   { name: 'Check what the players will see', text: 'The top bar switches between See through fog (for you, while editing) and Player view (the map as the players will see it).' },
-  { name: 'Export the player map', text: 'Open Export → Map image, set Fog of war to Revealed areas only (player map), choose the area and width, and press Export PNG. Export once more with Complete map for yourself.' },
+  { name: 'Export the player map', text: 'Open Export → Map image, set The map is for to The players, choose the area and width, and press Export PNG. The dialog tells how many secret things are left out. Export once more for The master (all of it) for yourself.' },
   { name: 'Reveal more after each session', text: 'As the party travels, reveal more with the brush and export a new player map. The map is saved in your browser; a project file (Export → Editable project) keeps a full backup.' },
 ];
-const title = 'How to Make a D&D Player Map with Fog of War (Free) | Loremapper';
-const description = 'Step by step: hide unexplored lands under fog of war, reveal what the party has seen, and export a player-safe map image for D&D, Pathfinder or any tabletop RPG — free, in the browser.';
+const title = 'How to Make a D&D Player Map with Fog of War and Secrets | Loremapper';
+const description = 'Step by step: hide unexplored lands under fog of war, reveal what the party has seen, mark secrets, and export a player-safe map image for D&D, Pathfinder or any tabletop RPG — free, in the browser.';
 ---
 
 <Article
@@ -26,7 +27,7 @@ const description = 'Step by step: hide unexplored lands under fog of war, revea
   h1="How to make a player map with fog of war"
   crumb="Player map with fog of war"
   parent={{ page: 'guides', name: 'Guides' }}
-  article={{ published: '2026-11-06', modified: '2026-11-06' }}
+  article={{ published: '2026-11-06', modified: '2026-12-17' }}
   schema={[howTo({ name: 'How to make a player map with fog of war in Loremapper', description, url: routeIn('tutFog', 'en'), steps, minutes: 10, lang: 'en' })]}
 >
   <p class="lead">
@@ -49,7 +50,8 @@ const description = 'Step by step: hide unexplored lands under fog of war, revea
 
   <h2>Good to know</h2>
   <ul>
-    <li>Fog is only on the image you export for players; the map itself keeps everything.</li>
+    <li>Fog and secrets change only the picture you export for the players; the map itself keeps everything.</li>
+    <li>Drawn maps have fog, secrets and a players’ picture as well.</li>
     <li>Exports go up to 12,288 px wide — enough to print or zoom in on a virtual tabletop.</li>
     <li>Distances are real: the Measure tool (U) tells how far the next town is.</li>
   </ul>

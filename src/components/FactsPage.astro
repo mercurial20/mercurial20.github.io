@@ -1,0 +1,101 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Article from '../layouts/Article.astro';
+import { dateIn, LATEST } from '../changelog';
+import { FACTS, FACTS_CHECKED, FAQ, SUITS, WHAT } from '../facts';
+import { IMG } from '../images';
+import { EDITOR, routeIn, type Lang } from '../i18n';
+import { appSchema, faqSchema } from '../schema';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const T = en
+  ? {
+      title: 'Loremapper Facts: Features, Limits, Price and Version',
+      description: 'What Loremapper does and does not do: world and drawn maps, cities and villages, real-world regions, fog of war, export formats, price and the current version.',
+      h1: 'Loremapper: the facts',
+      crumb: 'Facts',
+      version: 'Current version',
+      checked: 'Facts checked',
+      suits: 'When Loremapper suits',
+      other: 'When something else suits better',
+      faq: 'Questions',
+      alt: 'A walled medieval town in Loremapper with its streets, houses and the fields around it',
+      caption: 'A town the generator laid out on a world map, with its fields.',
+    }
+  : {
+      title: 'Факты о Loremapper: возможности, ограничения, цена и версия',
+      description: 'Что умеет и чего не умеет Loremapper: карты мира и рисованные карты, города и деревни, регионы настоящей Земли, туман войны, форматы экспорта, цена и текущая версия.',
+      h1: 'Loremapper: факты',
+      crumb: 'Факты',
+      version: 'Текущая версия',
+      checked: 'Факты проверены',
+      suits: 'Когда Loremapper подходит',
+      other: 'Когда лучше взять другое',
+      faq: 'Вопросы',
+      alt: 'Средневековый город со стеной в Loremapper: улицы, дома и поля вокруг',
+      caption: 'Город, который генератор построил на карте мира, и его поля.',
+    };
+
+/** A picture under a section. */
+const SHOTS: Record<string, { img: ImageMetadata; alt: string }> = {
+  maps: { img: IMG.drawn, alt: en ? 'A drawn map in Loremapper at three scales: an island, its mountains and the streets of a harbour town' : 'Рисованная карта в Loremapper в трёх масштабах: остров, его горы и улицы портового города' },
+  cities: { img: IMG.drawnStreets, alt: en ? 'A market square of a desert town in Loremapper, its houses drawn in 2.5D' : 'Рыночная площадь пустынного города в Loremapper, дома показаны в 2.5D' },
+};
+---
+
+<Article lang={lang} page="facts" title={T.title} description={T.description} h1={T.h1} crumb={T.crumb} schema={[appSchema(lang), faqSchema(FAQ[lang])]}>
+  <p class="lead">{WHAT[lang]}</p>
+  <p class="stamp">
+    {T.version}: <b>{LATEST.version}</b>, {dateIn(LATEST.date, lang)} · {T.checked}: {dateIn(FACTS_CHECKED.date, lang)} ({FACTS_CHECKED.version}) ·
+    <a href={routeIn('releases', 'en')}>{en ? 'all releases' : 'все версии (на английском)'}</a>
+  </p>
+  <figure>
+    <Image class="shot" src={IMG.city} alt={T.alt} width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="eager" />
+    <figcaption>{T.caption}</figcaption>
+  </figure>
+  {
+    FACTS[lang].map((s) => (
+      <>
+        <h2 id={s.id}>{s.title}</h2>
+        <table class="facts">
+          <tbody>
+            {s.items.map(([name, text]) => (
+              <tr>
+                <th scope="row">{name}</th>
+                <td>{text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {SHOTS[s.id] && (
+          <figure>
+            <Image class="shot" src={SHOTS[s.id].img} alt={SHOTS[s.id].alt} width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
+          </figure>
+        )}
+      </>
+    ))
+  }
+  <h2 id="suits">{T.suits}</h2>
+  <ul>{SUITS[lang].yes.map((s) => <li>{s}</li>)}</ul>
+  <h2 id="other">{T.other}</h2>
+  <ul>{SUITS[lang].no.map((s) => <li>{s}</li>)}</ul>
+
+  <h2 id="questions">{T.faq}</h2>
+  {
+    FAQ[lang].map(([q, a]) => (
+      <>
+        <h3>{q}</h3>
+        <p>{a}</p>
+      </>
+    ))
+  }
+  <p>
+    <a href={EDITOR}>{en ? 'Open the editor' : 'Открыть редактор'}</a> · <a href={routeIn('compare', lang)}>{en ? 'Compare with other map makers' : 'Сравнить с другими редакторами'}</a> ·
+    <a href={routeIn('guides', lang)}>{en ? 'Guides' : 'Руководства'}</a>
+  </p>
+</Article>

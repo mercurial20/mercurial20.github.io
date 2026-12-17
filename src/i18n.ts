@@ -1,6 +1,6 @@
 /** The site's pages in each language, so every page links to its translation. */
 export type Lang = 'en' | 'ru';
-export type PageId = 'home' | 'generator' | 'dnd' | 'guide' | 'guides' | 'tutContinent' | 'tutFog' | 'tutHeightmap' | 'compare' | 'vsInkarnate' | 'vsAzgaar' | 'vsWonderdraft';
+export type PageId = 'home' | 'generator' | 'dnd' | 'guide' | 'guides' | 'tutContinent' | 'tutFog' | 'tutHeightmap' | 'compare' | 'vsInkarnate' | 'vsAzgaar' | 'vsWonderdraft' | 'facts' | 'releases';
 
 /** Each page in each language it is written in (English always). */
 export const ROUTES: Record<PageId, { en: string; ru?: string }> = {
@@ -16,6 +16,9 @@ export const ROUTES: Record<PageId, { en: string; ru?: string }> = {
   vsInkarnate: { en: '/alternatives/inkarnate/' },
   vsAzgaar: { en: '/alternatives/azgaar-fantasy-map-generator/' },
   vsWonderdraft: { en: '/alternatives/wonderdraft/' },
+  facts: { en: '/facts/', ru: '/ru/fakty/' },
+  // (the changelog is written in English alone)
+  releases: { en: '/releases/' },
 };
 
 /** A page's address in a language, or (not written in it) the home page of that language. */
@@ -30,7 +33,7 @@ export const UI = {
   en: {
     open: 'Open the editor',
     openShort: 'Open editor',
-    nav: { generator: 'Generator', dnd: 'For D&D', guides: 'Guides', compare: 'Compare' },
+    nav: { generator: 'Generator', dnd: 'For D&D', guides: 'Guides', compare: 'Compare', facts: 'Facts', releases: 'Releases' },
     free: 'Free · open source · no account',
     footer: 'Loremapper is a free, non-commercial, open-source project under the MIT License. Your maps stay in your browser.',
     source: 'Source code',
@@ -41,7 +44,7 @@ export const UI = {
   ru: {
     open: 'Открыть редактор',
     openShort: 'Редактор',
-    nav: { generator: 'Генератор', dnd: 'Для D&D', guides: 'Руководства', compare: 'Сравнение' },
+    nav: { generator: 'Генератор', dnd: 'Для D&D', guides: 'Руководства', compare: 'Сравнение', facts: 'Факты', releases: 'Версии' },
     free: 'Бесплатно · открытый код · без регистрации',
     footer: 'Loremapper — бесплатный некоммерческий проект с открытым кодом (лицензия MIT). Ваши карты остаются в вашем браузере.',
     source: 'Исходный код',

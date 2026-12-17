@@ -1,15 +1,18 @@
 /*
  * What the comparison pages say about other map makers: only what each one says about itself on
- * its own site (linked), checked on the date below. No prices or limits that change; no judgements.
+ * its own site (linked), checked on the date below. No prices and no judgements; a limit is named
+ * only with the month it was read in.
  * Corrections are welcome (GitHub issues).
  */
 export const CHECKED = '2026-11-06';
-export const CHECKED_TEXT = { en: 'November 2026', ru: 'ноябрь 2026' };
+export const CHECKED_TEXT = { en: 'November 2026; Inkarnate in December 2026', ru: 'ноябрь 2026, Inkarnate — декабрь 2026' };
 
 export interface Tool {
   id: 'inkarnate' | 'azgaar' | 'wonderdraft';
   name: string;
   site: string;
+  /** When it was last read, if later than the rest. */
+  checked?: string;
   /** Rows of the table, in each language. */
   rows: { en: Record<RowKey, string>; ru: Record<RowKey, string> };
 }
@@ -27,18 +30,18 @@ export const ROW_NAMES: Record<RowKey, { en: string; ru: string }> = {
 
 export const LOREMAPPER: Record<'en' | 'ru', Record<RowKey, string>> = {
   en: {
-    what: 'A fantasy map generator and editor focused on believable terrain',
-    how: 'Generated from a seed at true scale (real elevation, rivers, climate), then edited by hand',
+    what: 'A fantasy map generator and editor: worlds with real terrain, cities, villages and battlefields on them, and hand-painted maps',
+    how: 'Generated from a seed (terrain, climate, realms, towns) or painted by hand, then edited in every part',
     platform: 'Browser; can also run on your own computer',
-    cost: 'Free, non-commercial project',
+    cost: 'Free, with nothing held back; pictures up to 12,288 pixels wide',
     source: 'Open source (MIT)',
     account: 'None; maps stay in your browser',
   },
   ru: {
-    what: 'Генератор и редактор фэнтези-карт с упором на правдоподобный рельеф',
-    how: 'Генерация по сиду в настоящем масштабе (высоты, реки, климат), затем правка руками',
+    what: 'Генератор и редактор фэнтези-карт: миры с настоящим рельефом, города, деревни и поля битв на них, рисованные карты',
+    how: 'Генерация по сиду (рельеф, климат, государства, города) или рисование кистью, затем правка любой части',
     platform: 'Браузер; можно запустить и на своём компьютере',
-    cost: 'Бесплатно, некоммерческий проект',
+    cost: 'Бесплатно и без ограничений; картинки шириной до 12 288 пикселей',
     source: 'Открытый код (MIT)',
     account: 'Не нужна; карты остаются в браузере',
   },
@@ -49,20 +52,21 @@ export const TOOLS: Tool[] = [
     id: 'inkarnate',
     name: 'Inkarnate',
     site: 'https://inkarnate.com/',
+    checked: '2026-12-17',
     rows: {
       en: {
-        what: 'An online map maker for world, city and encounter maps, with a large library of hand-drawn art',
+        what: 'An online map maker for world, city and battle maps, with a large library of hand-drawn art',
         how: 'Painted and stamped by hand: terrain brushes, art stamps, lighting and filters',
         platform: 'Browser',
-        cost: 'Free to start; paid plans (see their site)',
+        cost: 'Free plan with a small selection of the art and export up to 2K; paid plans for more (December 2026)',
         source: 'Proprietary',
         account: 'Free account to start',
       },
       ru: {
-        what: 'Онлайн-редактор карт мира, городов и сцен столкновений с большой библиотекой рисованных элементов',
+        what: 'Онлайн-редактор карт мира, городов и сражений с большой библиотекой рисованных элементов',
         how: 'Рисуются вручную: кисти рельефа, штампы, свет и фильтры',
         platform: 'Браузер',
-        cost: 'Бесплатный старт; платные планы (см. их сайт)',
+        cost: 'Бесплатный план с небольшой частью рисунков и экспортом до 2K; остальное в платных планах (декабрь 2026)',
         source: 'Закрытый',
         account: 'Бесплатная учётная запись для начала',
       },

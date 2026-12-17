@@ -29,7 +29,7 @@ const schema = [
     '@type': 'WebPage',
     name: p.title,
     url: SITE + routeIn(p.page, 'en'),
-    dateModified: CHECKED,
+    dateModified: t.checked ?? CHECKED,
     about: [{ '@type': 'SoftwareApplication', name: 'Loremapper', url: EDITOR, applicationCategory: 'DesignApplication' }, { '@type': 'SoftwareApplication', name: t.name, url: t.site }],
   },
 ];
@@ -39,21 +39,21 @@ const schema = [
   <p class="lead">{p.lead}</p>
   <CompareTable lang="en" tools={[t]} />
 
-  <h2>What {t.name} does well</h2>
-  <ul>{p.strengths.map((s) => <li>{s}</li>)}</ul>
-
   <h2>How Loremapper differs</h2>
   <ul>{p.differs.map((s) => <li>{s}</li>)}</ul>
+
+  <h2>What {t.name} does well</h2>
+  <ul>{p.strengths.map((s) => <li>{s}</li>)}</ul>
 
   <h2>Which to choose</h2>
   <div class="pick">
     <div>
-      <h3>{t.name} may suit you if…</h3>
-      <p>{p.pickThem}</p>
-    </div>
-    <div>
       <h3>Loremapper may suit you if…</h3>
       <p>{p.pickUs}</p>
+    </div>
+    <div>
+      <h3>{t.name} may suit you if…</h3>
+      <p>{p.pickThem}</p>
     </div>
   </div>
 

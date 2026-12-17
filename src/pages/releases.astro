@@ -1,0 +1,56 @@
+---
+import Article from '../layouts/Article.astro';
+import { dateIn, headline, inline, LATEST, RELEASES } from '../changelog';
+import { EDITOR, GITHUB, routeIn } from '../i18n';
+import { appSchema } from '../schema';
+
+/** The latest are told in full, the ones before them by their headlines. */
+const IN_FULL = 3;
+const changelog = `${GITHUB}/blob/main/CHANGELOG.md`;
+---
+
+<Article
+  lang="en"
+  page="releases"
+  title={`Loremapper Releases: What's New in ${LATEST.version.replace(/-.*/, '')}`}
+  description={`What changed in each version of Loremapper, the free fantasy map generator and editor. The latest is ${LATEST.version} of ${dateIn(LATEST.date, 'en')}.`}
+  h1="Loremapper releases"
+  crumb="Releases"
+  schema={[appSchema('en')]}
+>
+  <p class="lead">
+    What changed in each version. The editor always opens in the latest one, <b>{LATEST.version}</b> of {dateIn(LATEST.date, 'en')}. For what it can do today, see the
+    <a href={routeIn('facts', 'en')}>facts</a>.
+  </p>
+  {
+    RELEASES.map((r, i) => {
+      const full = i < IN_FULL;
+      return (
+        <section class="release" id={`v${r.version}`}>
+          <h2>{r.version}</h2>
+          <p class="stamp">
+            <time datetime={r.date}>{dateIn(r.date, 'en')}</time>
+          </p>
+          {r.groups.map((g) => {
+            const shown = full ? g.changes : g.changes.filter((c) => c.title);
+            return shown.length ? (
+              <>
+                <h3>{g.name}</h3>
+                <ul>
+                  {shown.map((c) => (
+                    <li>
+                      {c.title && <b set:html={inline(full ? c.title : headline(c))} />} {full && <Fragment set:html={inline(c.text)} />}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null;
+          })}
+        </section>
+      );
+    })
+  }
+  <p>
+    Every change in full is in the <a href={changelog}>changelog on GitHub</a>. Or <a href={EDITOR}>open the editor</a>.
+  </p>
+</Article>

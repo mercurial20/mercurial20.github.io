@@ -8,8 +8,8 @@ import { ROUTES, routeIn } from '../i18n';
 <Article
   lang="en"
   page="dnd"
-  title="D&D Map Maker with Fog of War — Free World Maps for Your Campaign | Loremapper"
-  description="Make world and region maps for D&D, Pathfinder or any tabletop RPG for free: generate a continent, add kingdoms, cities and roads, hide unexplored lands under fog of war and export a player map."
+  title="D&D Map Maker with Fog of War, Towns and Secrets, Free | Loremapper"
+  description="Make world and region maps for D&D, Pathfinder or any tabletop RPG for free: generate a continent, build towns with streets, hide secrets and unexplored lands, and export a map for the players."
   h1="A free map maker for D&D campaigns"
   crumb="For D&D"
 >
@@ -26,9 +26,11 @@ import { ROUTES, routeIn } from '../i18n';
   <table class="facts">
     <tbody>
       <tr><th>Fog of war</th><td>Paint fog over unexplored lands and reveal it as the party travels. A see-through preview keeps it out of your way while you edit.</td></tr>
-      <tr><th>Player map</th><td>Export the complete map for yourself and a "revealed areas only" version for the players.</td></tr>
+      <tr><th>Player map</th><td>Export one picture for yourself with everything on it, and one for the players without fogged areas and secrets.</td></tr>
+      <tr><th>Secrets</th><td>Mark a realm, road, river, symbol or name as secret. You still see it; the players’ map leaves it out. A secret can also be covered with fog in one click.</td></tr>
+      <tr><th>Towns and villages</th><td>Build a town with its streets, market, walls and harbour, or a village, castle, monastery or fort, and change it house by house. In alpha.</td></tr>
       <tr><th>Kingdoms and borders</th><td>Draw realms with coloured, dashed or solid borders, named on the map.</td></tr>
-      <tr><th>Cities, castles, monsters</th><td>57 illustrated icons, or your own tokens and artwork in PNG, WebP or SVG.</td></tr>
+      <tr><th>Symbols</th><td>57 illustrated icons of castles, cities and monsters, or your own tokens and artwork in PNG, WebP or SVG.</td></tr>
       <tr><th>Distances</th><td>The map has a real scale: the measure tool tells how far it is to the next town, so travel times in your story add up.</td></tr>
       <tr><th>Names</th><td>Town, river and region names in groups you style together; small names hide when zoomed out.</td></tr>
       <tr><th>Print and screen</th><td>PNG images up to 12,288 px wide for printing, a virtual tabletop or a campaign wiki.</td></tr>
@@ -38,16 +40,34 @@ import { ROUTES, routeIn } from '../i18n';
   <h2>Making a campaign map, step by step</h2>
   <ol class="steps">
     <li>Create a flat map the size of your setting — a 500 km kingdom or a 3,000 km continent — and generate the land, or raise it by hand.</li>
-    <li>Draw the realms the story needs and name them. Place the capital, the towns and the places of adventure.</li>
+    <li>Draw the realms the story needs and name them. Place the capital and the towns, and build the ones the party will walk through.</li>
     <li>Connect them with roads; measure the distances so travel times feel right.</li>
-    <li>Cover everything the party has not seen with fog of war.</li>
-    <li>Export two pictures: the complete map for you, the revealed one for the players. Reveal more as the campaign goes on.</li>
+    <li>Cover everything the party has not seen with fog of war, and mark hidden lairs and roads as secret.</li>
+    <li>Export two pictures: one for the master, one for the players. Reveal more as the campaign goes on.</li>
   </ol>
 
   <figure>
     <Image class="shot" src={IMG.territory} alt="Kingdom borders and names drawn on a fantasy map in Loremapper" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" />
     <figcaption>Realms with their borders and names.</figcaption>
   </figure>
+
+  <figure>
+    <Image class="shot" src={IMG.secrets} alt="Two pictures of one map from Loremapper: the master sees a secret realm, the players see fog in its place" width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
+    <figcaption>Left: the master’s map with a secret realm. Right: the players’ map.</figcaption>
+  </figure>
+
+  <h2>Battlefields on the same map</h2>
+  <p>
+    Mark a battle site on the world map and it gets finely detailed ground of its own, down to about a metre a cell. Shape hills and hollows, generate the
+    camps of two armies with a field between them, or let the fight break out in the streets of a town you built. Zoom in and export the view as a picture
+    up to 12,288 pixels wide for your table. This part is in alpha.
+  </p>
+
+  <h2>What it is not for</h2>
+  <p>
+    There is no square or hex grid, there are no tokens, and buildings have no interiors. For a dungeon or a tavern brawl take a battle map tool, and put
+    the grid over an exported picture in your virtual tabletop.
+  </p>
 
   <h2>Free, and your maps stay yours</h2>
   <p>

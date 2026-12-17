@@ -8,14 +8,14 @@ import { ROUTES, routeIn } from '../i18n';
 <Article
   lang="en"
   page="generator"
-  title="Fantasy Map Generator — Free, Realistic, in Your Browser | Loremapper"
-  description="Generate a fantasy continent, island or whole planet from a seed. Loremapper builds believable terrain at true scale — mountain ranges, rivers that flow downhill, climate and biomes — free and open source."
+  title="Fantasy Map Generator with Realms and Cities, Free | Loremapper"
+  description="Generate a fantasy continent, island or whole planet from a seed. Loremapper builds believable terrain at true scale — mountain ranges, rivers, climate, realms and towns. Free and open source."
   h1="Fantasy map generator"
   crumb="Fantasy map generator"
 >
   <p class="lead">
     Loremapper's fantasy map generator makes a whole world from a seed in seconds: continents and islands, mountain ranges, rivers, climate,
-    forests and deserts, and optionally named towns. Every part of it can then be edited by hand. It is free, open source and runs in the browser.
+    forests and deserts, and, if you like, realms with their capitals and towns. Every part of it can then be edited by hand. It is free, open source and runs in the browser.
   </p>
   <figure>
     <Image class="shot" src={IMG.generate} alt="The Generate world dialog in Loremapper with presets for a part of a continent, coast, peninsula, island, archipelago and inner sea" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" />
@@ -31,7 +31,8 @@ import { ROUTES, routeIn } from '../i18n';
       <tr><th>Water</th><td>Rivers that start in the uplands and flow downhill to the sea, growing as tributaries join; lakes in closed hollows.</td></tr>
       <tr><th>Climate</th><td>Tropical to polar. On flat maps you set the prevailing wind: slopes facing it are wet and wooded, the land behind a range lies in its rain shadow.</td></tr>
       <tr><th>Biomes</th><td>Forest, grassland, steppe, desert, swamp, farmland, snow and rock, placed by climate, height and water.</td></tr>
-      <tr><th>Settlements</th><td>Optional named capitals, towns, castles and watchtowers where people would build them: on rivers, coasts and passes.</td></tr>
+      <tr><th>Settlements</th><td>Optional. Realms parted by ranges, rivers and straits, each with a capital; named cities, towns and villages by food, water and trade; castles by the borders and towers on the passes.</td></tr>
+      <tr><th>Town plans</th><td>A town the generator has marked can be built with its streets, walls, houses and fields. This part is in alpha.</td></tr>
     </tbody>
   </table>
 
@@ -47,6 +48,30 @@ import { ROUTES, routeIn } from '../i18n';
     <figcaption>The height view: every point of a generated world has a real elevation.</figcaption>
   </figure>
 
+  <h2>From the realm to the street</h2>
+  <p>
+    With <b>Scatter named settlements</b> in the advanced settings, the land comes peopled. Zoom in on a town’s mark and press <b>Build it</b>, and the
+    town is laid out where it stands, along its river or round its hill. A whole country can be settled at once too: drag a frame over the land, and
+    towns, villages, castles and farms are set in it and joined by roads.
+  </p>
+  <figure>
+    <Image class="shot" src={IMG.peopled} alt="A land generated in Loremapper with three named realms, parted by a mountain range" width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
+    <figcaption>Three realms on one land, parted by a mountain range.</figcaption>
+  </figure>
+  <figure>
+    <Image class="shot" src={IMG.city} alt="A walled medieval town generated in Loremapper, with streets, houses and fields" width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
+    <figcaption>A town on such a map, with its wall, lanes and fields.</figcaption>
+  </figure>
+
+  <h2>Drawn worlds</h2>
+  <p>
+    The generator also makes maps in a painted style: <b>New map → Drawn map</b>. There are ten kinds of worlds, among them islands, volcanoes, ice,
+    jungle, giant mushrooms and crystals, from a single valley to a whole planet. A drawn map has no heights; it is a picture you can go on painting.
+  </p>
+  <figure>
+    <Image class="shot" src={IMG.drawnWorlds} alt="Five kinds of drawn fantasy worlds generated in Loremapper: volcanoes, mushrooms, ice, crystals and jungle" width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
+  </figure>
+
   <h2>How to generate a fantasy map</h2>
   <ol class="steps">
     <li>Open the editor and create a map: a planet, or a flat map of the size you need.</li>
@@ -58,7 +83,7 @@ import { ROUTES, routeIn } from '../i18n';
   <h2>Then make it yours</h2>
   <p>
     A generated world is a starting point. Raise or lower land with brushes, edit the generated mountain ranges, draw rivers and roads, paint biomes,
-    draw kingdom borders, and name places. See <a href={routeIn('guide', 'en')}>how to make a fantasy map</a> step by step, or
+    draw kingdom borders, and name places. The <a href={routeIn('facts', 'en')}>facts page</a> lists everything it can and cannot do. See <a href={routeIn('guide', 'en')}>how to make a fantasy map</a> step by step, or
     <a href={routeIn('dnd', 'en')}>how game masters use it for D&amp;D</a>.
   </p>
 </Article>

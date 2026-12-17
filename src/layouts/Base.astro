@@ -81,6 +81,9 @@ const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : 
         <a href={EDITOR}>{ui.open}</a>
         <a href={routeIn('guides', lang)}>{ui.nav.guides}</a>
         <a href={routeIn('compare', lang)}>{ui.nav.compare}</a>
+        <a href={routeIn('facts', lang)}>{ui.nav.facts}</a>
+        {/* (written in English alone: routeIn would lead a Russian reader to the home page) */}
+        <a href={ROUTES.releases.en} hreflang="en">{ui.nav.releases}</a>
         <a href={GITHUB}>{ui.source}</a>
         <a href={REDDIT}>{ui.community}: r/LoreMapper</a>
         <a href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
