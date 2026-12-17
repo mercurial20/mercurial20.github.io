@@ -1,0 +1,72 @@
+---
+import Article from '../layouts/Article.astro';
+import Questions from '../components/Questions.astro';
+import Shot from '../components/Shot.astro';
+import { EDITOR, routeIn } from '../i18n';
+import { IMG } from '../images';
+import { faqSchema } from '../schema';
+
+const faq: [string, string][] = [
+  ['Are modern borders and cities on the map?', 'No. A region comes with its land, seas, rivers and named summits, and nothing made by people. You draw the borders and build the cities of your own history.'],
+  ['Can I change the land itself?', 'Yes. Raise or flood land, dig straits, paint forests and deserts. The map is yours, like any other.'],
+  ['Is the whole Earth there in one map?', 'No. There are fourteen regions, each a flat map of its own.'],
+  ['Can I use it for a game at home or a novel?', 'Yes. Export a picture up to 12,288 pixels wide, with a separate one for your players if you keep secrets on the map.'],
+  ['Is it free?', 'Yes. Loremapper is free and open source, with no account.'],
+];
+const regions = ['Europe', 'the Mediterranean', 'the Caucasus', 'the Levant', 'Central Asia', 'Russia and the CIS', 'India and the Himalaya', 'East Asia', 'Southeast Asia', 'Australia and Oceania', 'Africa', 'North America', 'Central America and the Caribbean', 'South America'];
+---
+
+<Article
+  lang="en"
+  page="real"
+  title="Alternate History Map Maker with Real Terrain | Loremapper"
+  description="Make an alternate history map on the real Earth: fourteen regions with true heights, seas and rivers, no borders or cities. Draw realms, build towns, change the land. Free, in the browser."
+  h1="Alternate history map maker"
+  crumb="Alternate history maps"
+  schema={[faqSchema(faq)]}
+>
+  <p class="lead">
+    What if the empire never fell, or the sea rose by fifty metres? Start from the real Earth, with its true mountains, seas and rivers, and write the rest
+    yourself. Loremapper gives you the land without borders, cities or roads, free and in your browser.
+  </p>
+  <Shot first img={IMG.realMediterranean} alt="A map of the Mediterranean in Loremapper with real relief, rivers and named summits, and no borders or cities" caption="The Mediterranean: real relief and rivers, and no history yet." />
+
+  <h2>Fourteen regions of the Earth</h2>
+  <p>{regions.slice(0, -1).join(', ').replace(/^./, (c) => c.toUpperCase())} and {regions.at(-1)}.</p>
+  <table class="facts">
+    <tbody>
+      <tr><th>Heights</th><td>In metres, as they are. The great summits stand in their places with their names.</td></tr>
+      <tr><th>Water</th><td>Seas, lakes and the great rivers, named.</td></tr>
+      <tr><th>Nature</th><td>Forests, steppes and deserts laid by the climate there.</td></tr>
+      <tr><th>Size</th><td>From the Caucasus, 1,200 km across, to North America, 9,600 km across.</td></tr>
+      <tr><th>Left out</th><td>Borders, cities and roads.</td></tr>
+    </tbody>
+  </table>
+  <Shot img={IMG.realElbrus} alt="Mount Elbrus and the Greater Caucasus range in Loremapper, with snow on the summits and forested valleys" caption="Elbrus and the Greater Caucasus." />
+
+  <h2>Then change history</h2>
+  <ul>
+    <li><b>Draw realms.</b> Borders, names, roads and rivers, with neighbours that share a border.</li>
+    <li><b>Build cities.</b> Choose a site on a real river or coast, and a town with streets, walls and fields is laid out on it. Change it house by house.</li>
+    <li><b>Change the land.</b> Flood a valley, join an island to the mainland, turn a desert green.</li>
+    <li><b>Keep secrets.</b> Mark what only you should know, and export a separate map for the players.</li>
+  </ul>
+  <Shot img={IMG.realTown} alt="An invented walled town on both banks of a river in the Caucasus region of Loremapper, with fields and villages around it" caption="An invented town on a river of the real Caucasus. The generator laid it out on both banks." />
+
+  <h2>How to make an alternate history map</h2>
+  <ol class="steps">
+    <li><a href={EDITOR}>Open the editor</a> and choose <b>New map → Real world</b>.</li>
+    <li>Pick a region. It is downloaded once, 5 to 9 MB, and saved in your browser.</li>
+    <li>Decide where history turned, and change the land if it did.</li>
+    <li>Draw the realms, set their capitals and join them with roads.</li>
+    <li>Zoom in to build the cities that matter, then export the map.</li>
+  </ol>
+
+  <h2>Questions</h2>
+  <Questions faq={faq} />
+
+  <p>
+    See also: <a href={routeIn('cities', 'en')}>the city generator</a> · <a href={routeIn('drawn', 'en')}>hand-drawn maps</a> ·
+    <a href={routeIn('generator', 'en')}>generating an invented world</a> · <a href={routeIn('facts', 'en')}>all facts</a>
+  </p>
+</Article>

@@ -1,0 +1,19 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+/** A picture in a page's text, with what is seen on it. */
+interface Props {
+  img: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** The first on its page: loaded at once. */
+  first?: boolean;
+}
+const { img, alt, caption, first = false } = Astro.props;
+---
+
+<figure>
+  <Image class="shot" src={img} alt={alt} width={Math.min(1280, img.width)} widths={[640, Math.min(1280, img.width)]} sizes="(max-width: 860px) 100vw, 760px" loading={first ? 'eager' : 'lazy'} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

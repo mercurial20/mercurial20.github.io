@@ -5,7 +5,7 @@ import Article from '../layouts/Article.astro';
 import { dateIn, LATEST } from '../changelog';
 import { FACTS, FACTS_CHECKED, FAQ, SUITS, WHAT } from '../facts';
 import { IMG } from '../images';
-import { EDITOR, routeIn, type Lang } from '../i18n';
+import { EDITOR, routeIn, type Lang, type PageId } from '../i18n';
 import { appSchema, faqSchema } from '../schema';
 
 interface Props {
@@ -41,10 +41,18 @@ const T = en
       caption: 'Город, который генератор построил на карте мира, и его поля.',
     };
 
+/** The pages that tell more of a section. */
+const MORE: Record<string, [PageId, string][]> = {
+  maps: [['drawn', en ? 'Hand-drawn maps' : 'Рисованные карты'], ['real', en ? 'Maps of the real Earth' : 'Карты настоящей Земли']],
+  generator: [['generator', en ? 'The world generator' : 'Генератор миров']],
+  cities: [['cities', en ? 'The city generator' : 'Генератор городов'], ['vsWatabou', en ? 'Loremapper and Watabou’s generator' : 'Loremapper и генератор Watabou']],
+  players: [['dnd', en ? 'Maps for D&D' : 'Карты для D&D']],
+};
+
 /** A picture under a section. */
 const SHOTS: Record<string, { img: ImageMetadata; alt: string }> = {
   maps: { img: IMG.drawn, alt: en ? 'A drawn map in Loremapper at three scales: an island, its mountains and the streets of a harbour town' : 'Рисованная карта в Loremapper в трёх масштабах: остров, его горы и улицы портового города' },
-  cities: { img: IMG.drawnStreets, alt: en ? 'A market square of a desert town in Loremapper, its houses drawn in 2.5D' : 'Рыночная площадь пустынного города в Loremapper, дома показаны в 2.5D' },
+  cities: { img: IMG.citySquare, alt: en ? 'A market square and the streets about it in a generated city in Loremapper, the houses shown in 2.5D' : 'Рыночная площадь и улицы вокруг неё в сгенерированном городе Loremapper, дома показаны в 2.5D' },
 };
 ---
 
@@ -72,6 +80,16 @@ const SHOTS: Record<string, { img: ImageMetadata; alt: string }> = {
             ))}
           </tbody>
         </table>
+        {MORE[s.id] && (
+          <p>
+            {MORE[s.id].map(([page, text], i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={routeIn(page, lang)}>{text}</a>
+              </>
+            ))}
+          </p>
+        )}
         {SHOTS[s.id] && (
           <figure>
             <Image class="shot" src={SHOTS[s.id].img} alt={SHOTS[s.id].alt} width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />

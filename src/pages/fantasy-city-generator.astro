@@ -1,0 +1,82 @@
+---
+import Article from '../layouts/Article.astro';
+import Questions from '../components/Questions.astro';
+import Shot from '../components/Shot.astro';
+import { EDITOR, routeIn } from '../i18n';
+import { IMG } from '../images';
+import { faqSchema } from '../schema';
+
+const faq: [string, string][] = [
+  ['Is the city generator free?', 'Yes. Loremapper is free and open source, with no account and no paid version. The city generator is in alpha.'],
+  ['How large a city can it make?', 'A village, a market town of some 400 buildings, a city of about a thousand, or a great city of two thousand and more, with the fields and farms around it.'],
+  ['Can I edit the city it makes?', 'Yes. Every house, wall, gate, plot and street can be moved, changed or removed, and there are more than 200 kinds of buildings, walls and fences to add.'],
+  ['Can I put the city on my own map?', 'Yes, that is the point of it. The city is built on your world map, on the ground that is there. Pick one of the sites offered, click your own, or draw the ground it should stand on.'],
+  ['Can I use it for battle maps?', 'You can fight in the streets of a town or on a battlefield of its own, with the camps of two armies. There is no square or hex grid, there are no tokens, and buildings have no interiors.'],
+];
+---
+
+<Article
+  lang="en"
+  page="cities"
+  title="Fantasy City Generator on Your World Map, Free | Loremapper"
+  description="Free fantasy city, town and village generator. It lays out streets, walls, harbours and fields on your own world map, and you change every house. Battlefields too. In the browser, no account."
+  h1="Fantasy city, town and village generator"
+  crumb="Fantasy city generator"
+  schema={[faqSchema(faq)]}
+>
+  <p class="lead">
+    Loremapper generates medieval cities, towns and villages where they belong: on the map of your world. Zoom in from the continent, choose a site, look at the
+    plan and build it. Then walk its streets and change it house by house. It is free and runs in the browser.
+  </p>
+  <Shot first img={IMG.cityStreet} alt="A market square in a generated fantasy city in Loremapper: a church, a market hall, stalls and rows of houses in 2.5D" caption="The market square of a generated city, as the editor shows it." />
+
+  <h2>One map, from the region to the street</h2>
+  <p>
+    Most city generators give you a city on an empty sheet. Here the city stands on the same map as the mountains and the sea, so its river comes from
+    somewhere and its roads lead to the next town. You do not keep a file for each scale: you zoom.
+  </p>
+  <Shot img={IMG.cityZoom} alt="One Loremapper map at three scales: a wooded coast with a town on a river, the walled city with its fields, and its market square" caption="One map at three scales: the region, the city with its fields, the square in the middle of it." />
+
+  <h2>What it builds</h2>
+  <table class="facts">
+    <tbody>
+      <tr><th>Villages</th><td>Houses along a street or round a green, a plot behind each house and common fields about them.</td></tr>
+      <tr><th>Towns and cities</th><td>Three sizes, from some 400 buildings to two thousand and more: a market square, streets in blocks, quarters, churches or mosques, suburbs.</td></tr>
+      <tr><th>Walls</th><td>They follow the ground, with towers and gates where the roads enter. A great city has two rings.</td></tr>
+      <tr><th>Water</th><td>A town by the sea gets a harbour with quays and piers. A town on a river can stand on both banks, joined by a bridge.</td></tr>
+      <tr><th>What stands alone</th><td>A castle with its hamlet, a fort, a monastery, a farm, a nomad aul, a khan’s court, the camps of two armies.</td></tr>
+      <tr><th>Peoples</th><td>Architecture of several traditions: temperate, desert, highland, warm coast, steppe, northern, Slavic and East Asian.</td></tr>
+    </tbody>
+  </table>
+  <Shot img={IMG.peoples} alt="Four settlements generated in Loremapper: a coastal town, a desert city, a highland town and a nomad court of round tents" caption="Four peoples, four ways to build." />
+
+  <h2>How to generate a city</h2>
+  <ol class="steps">
+    <li><a href={EDITOR}>Open the editor</a> and make or open a world map.</li>
+    <li>Choose <b>Places → New place</b> and click the land where the city should be. Press <b>Enter</b> in the bar that appears.</li>
+    <li>Choose a town and its size, and press <b>Generate a town</b>. The best sites are offered; take one, or click your own.</li>
+    <li>Look at the plan. Press <b>Another plan</b> until you like it, then <b>Build it</b>.</li>
+    <li>Change what you want with the Building tool, and export the view as a picture.</li>
+  </ol>
+  <p>
+    If you have a shape in mind, draw the ground the town should fill and mark its centre, citadel, harbour and wall. To settle a whole country, drag a
+    frame over it with <b>A settled land</b>: towns, villages, castles and farms are placed and joined by roads.
+  </p>
+  <Shot img={IMG.village} alt="A village generated in Loremapper: houses with gardens along one road, a church and striped fields by a lake" caption="A village on its road, with its gardens and fields." />
+
+  <h2>Battlefields on the same map</h2>
+  <p>
+    Mark a place as a battle site, shape its hills and hollows, and press <b>Generate two camps</b>. Two armies pitch their tents with a field of some
+    600 m between them: rows of tents, the commander’s pavilion, horse lines, wagons and stakes. Or let the fight break out in the streets of a town.
+    There is no combat grid, so put one over the exported picture in your virtual tabletop.
+  </p>
+  <Shot img={IMG.camps} alt="The camps of two armies generated in Loremapper: rows of tents, a red pavilion in one and a blue one in the other, horse pens and stakes" caption="The camps of two armies." />
+
+  <h2>Questions</h2>
+  <Questions faq={faq} />
+
+  <p>
+    See also: <a href={routeIn('vsWatabou', 'en')}>Loremapper and Watabou’s generator</a> · <a href={routeIn('generator', 'en')}>the world generator</a> ·
+    <a href={routeIn('dnd', 'en')}>maps for D&amp;D</a> · <a href={routeIn('facts', 'en')}>all facts</a>
+  </p>
+</Article>

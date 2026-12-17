@@ -3,7 +3,7 @@
  * build: a short index (llms.txt) and the full text (llms-full.txt). They say what the pages say.
  */
 import { headline, LATEST, plain, RELEASES, type Release } from './changelog';
-import { CHECKED_TEXT, LOREMAPPER, TOOLS } from './compare';
+import { CHECKED_TEXT, LOREMAPPER, TOOLS, TOWN_TOOLS } from './compare';
 import { FACTS, FACTS_CHECKED, FAQ, SUITS, WHAT } from './facts';
 import { EDITOR, GITHUB, REDDIT, ROUTES, SITE, type Lang, type PageId } from './i18n';
 
@@ -36,7 +36,11 @@ ${list(SUITS.en.no)}
 - [Facts](${url('facts')}): what it does and does not do, with numbers and short answers
 - [Releases](${url('releases')}): what changed in each version
 - [Fantasy map generator](${url('generator')}): what the generator makes
+- [Fantasy city generator](${url('cities')}): cities, villages and battlefields on the world map, changed house by house
+- [Hand-drawn fantasy map maker](${url('drawn')}): maps painted with a brush and drawings, or drawn worlds generated
+- [Alternate history map maker](${url('real')}): fourteen regions of the real Earth without borders or cities
 - [D&D map maker](${url('dnd')}): fog of war, secrets and a map for the players
+- [Loremapper and Watabou's city generator](${url('vsWatabou')}): which to choose
 - [Fantasy map makers compared](${url('compare')}): Loremapper, Inkarnate, Azgaar's Fantasy Map Generator and Wonderdraft
 
 ## Guides
@@ -51,6 +55,10 @@ ${list(SUITS.en.no)}
 - [Главная](${url('home', 'ru')})
 - [Факты о Loremapper](${url('facts', 'ru')})
 - [Генератор фэнтези-карт](${url('generator', 'ru')})
+- [Генератор городов и деревень](${url('cities', 'ru')})
+- [Рисованная фэнтези-карта](${url('drawn', 'ru')})
+- [Карта альтернативной истории](${url('real', 'ru')})
+- [Loremapper и генератор Watabou](${url('vsWatabou', 'ru')})
 - [Карта для D&D](${url('dnd', 'ru')})
 - [Сравнение редакторов](${url('compare', 'ru')})
 
@@ -66,7 +74,7 @@ export function llmsFull(): string {
   const faq = (lang: Lang) => FAQ[lang].map(([q, a]) => `**${q}**\n${a}`).join('\n\n');
   const compare = [
     `Loremapper: ${LOREMAPPER.en.what}. ${LOREMAPPER.en.how}. ${LOREMAPPER.en.cost}.`,
-    ...TOOLS.map((t) => `${t.name} (${t.site}): ${t.rows.en.what}. ${t.rows.en.how}. ${t.rows.en.platform}. ${t.rows.en.cost}.`),
+    ...[...TOOLS, ...TOWN_TOOLS].map((t) => `${t.name} (${t.site}): ${t.rows.en.what}. ${t.rows.en.how}. ${t.rows.en.platform}. ${t.rows.en.cost}.`),
   ];
   return `# Loremapper: full description
 

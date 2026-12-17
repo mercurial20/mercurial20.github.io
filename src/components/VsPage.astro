@@ -3,9 +3,10 @@ import Article from '../layouts/Article.astro';
 import CompareTable from './CompareTable.astro';
 import Fairness from './Fairness.astro';
 import { CHECKED, tool, type Tool } from '../compare';
-import { EDITOR, routeIn, SITE, type PageId } from '../i18n';
+import { EDITOR, routeIn, SITE, type Lang, type PageId } from '../i18n';
 
 interface Props {
+  lang?: Lang;
   page: PageId;
   id: Tool['id'];
   title: string;
@@ -21,6 +22,8 @@ interface Props {
   faq: [string, string][];
 }
 const p = Astro.props;
+const { lang = 'en' } = p;
+const en = lang === 'en';
 const t = tool(p.id);
 const schema = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
@@ -28,39 +31,39 @@ const schema = [
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: p.title,
-    url: SITE + routeIn(p.page, 'en'),
+    url: SITE + routeIn(p.page, lang),
     dateModified: t.checked ?? CHECKED,
     about: [{ '@type': 'SoftwareApplication', name: 'Loremapper', url: EDITOR, applicationCategory: 'DesignApplication' }, { '@type': 'SoftwareApplication', name: t.name, url: t.site }],
   },
 ];
 ---
 
-<Article lang="en" page={p.page} title={p.title} description={p.description} h1={`Loremapper and ${t.name}: how they differ`} crumb={t.name} parent={{ page: 'compare', name: 'Compare' }} schema={schema}>
+<Article lang={lang} page={p.page} title={p.title} description={p.description} h1={en ? `Loremapper and ${t.name}: how they differ` : `Loremapper и ${t.name}: в чём разница`} crumb={t.name} parent={{ page: 'compare', name: en ? 'Compare' : 'Сравнение' }} schema={schema}>
   <p class="lead">{p.lead}</p>
-  <CompareTable lang="en" tools={[t]} />
+  <CompareTable lang={lang} tools={[t]} />
 
-  <h2>How Loremapper differs</h2>
+  <h2>{en ? 'How Loremapper differs' : 'Чем отличается Loremapper'}</h2>
   <ul>{p.differs.map((s) => <li>{s}</li>)}</ul>
 
-  <h2>What {t.name} does well</h2>
+  <h2>{en ? `What ${t.name} does well` : `В чём силён ${t.name}`}</h2>
   <ul>{p.strengths.map((s) => <li>{s}</li>)}</ul>
 
-  <h2>Which to choose</h2>
+  <h2>{en ? 'Which to choose' : 'Что выбрать'}</h2>
   <div class="pick">
     <div>
-      <h3>Loremapper may suit you if…</h3>
+      <h3>{en ? 'Loremapper may suit you if…' : 'Loremapper подойдёт, если…'}</h3>
       <p>{p.pickUs}</p>
     </div>
     <div>
-      <h3>{t.name} may suit you if…</h3>
+      <h3>{en ? `${t.name} may suit you if…` : `${t.name} подойдёт, если…`}</h3>
       <p>{p.pickThem}</p>
     </div>
   </div>
 
-  <h2>Using both</h2>
+  <h2>{en ? 'Using both' : 'Вместе'}</h2>
   <p>{p.together}</p>
 
-  <h2>Questions</h2>
+  <h2>{en ? 'Questions' : 'Вопросы'}</h2>
   {
     p.faq.map(([q, a]) => (
       <details>
@@ -70,7 +73,7 @@ const schema = [
     ))
   }
   <p>
-    See also: <a href={routeIn('compare', 'en')}>all comparisons</a> · <a href={routeIn('guides', 'en')}>guides</a> · <a href={EDITOR}>open Loremapper</a>
+    {en ? 'See also:' : 'Ещё:'} <a href={routeIn('compare', lang)}>{en ? 'all comparisons' : 'все сравнения'}</a> · <a href={routeIn('cities', lang)}>{en ? 'the city generator' : 'генератор городов'}</a> · <a href={EDITOR}>{en ? 'open Loremapper' : 'открыть Loremapper'}</a>
   </p>
-  <Fairness lang="en" />
+  <Fairness lang={lang} />
 </Article>

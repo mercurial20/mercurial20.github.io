@@ -19,7 +19,7 @@ const { lang, page, title, description, schema = [], image = `${SITE}/social-pre
 const ui = UI[lang];
 const other: Lang = lang === 'en' ? 'ru' : 'en';
 const url = SITE + routeIn(page, lang);
-const navItems = (['generator', 'dnd', 'guides', 'compare'] as const).map((id) => ({ id, href: routeIn(id, lang), label: ui.nav[id] }));
+const navItems = (['generator', 'cities', 'dnd', 'guides', 'compare'] as const).map((id) => ({ id, href: routeIn(id, lang), label: ui.nav[id] }));
 const ru = ROUTES[page].ru;
 // a page in a section marks that section in the menu
 const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : page.startsWith('vs') ? 'compare' : page;
@@ -79,6 +79,10 @@ const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : 
       <p>{ui.footer}</p>
       <p class="links">
         <a href={EDITOR}>{ui.open}</a>
+        <a href={routeIn('generator', lang)}>{ui.nav.generator}</a>
+        <a href={routeIn('cities', lang)}>{ui.nav.cities}</a>
+        <a href={routeIn('drawn', lang)}>{ui.nav.drawn}</a>
+        <a href={routeIn('real', lang)}>{ui.nav.real}</a>
         <a href={routeIn('guides', lang)}>{ui.nav.guides}</a>
         <a href={routeIn('compare', lang)}>{ui.nav.compare}</a>
         <a href={routeIn('facts', lang)}>{ui.nav.facts}</a>

@@ -1,0 +1,76 @@
+---
+import Article from '../layouts/Article.astro';
+import Questions from '../components/Questions.astro';
+import Shot from '../components/Shot.astro';
+import { EDITOR, routeIn } from '../i18n';
+import { IMG } from '../images';
+import { faqSchema } from '../schema';
+
+const faq: [string, string][] = [
+  ['Do I need to know how to draw?', 'No. Land and forests are laid with a brush, and mountains, ships and ruins are ready drawings you place. You can also have a whole world generated and change it.'],
+  ['Can I use my own art?', 'Yes. You can bring in pictures and textures, and make biomes with their own ground, colour and trees.'],
+  ['Can I trace a map I already have?', 'Yes. Put a picture under the sheet and draw over it. A snapshot of a Loremapper world can be traced in the same way.'],
+  ['What is the difference from a world map in Loremapper?', 'A world map has real heights, rivers that run downhill and a climate. A drawn map has none of that: it is a picture, and it shows what you painted. One is not turned into the other.'],
+  ['Is it free?', 'Yes, all of it: every drawing, every tool and pictures up to 8,192 pixels wide. Drawn maps are in alpha.'],
+];
+---
+
+<Article
+  lang="en"
+  page="drawn"
+  title="Hand-Drawn Fantasy Map Maker, Free and Online | Loremapper"
+  description="Paint a hand-drawn fantasy map in your browser: lay land and forests with a brush, set mountains, ships and monsters, then zoom in to the streets. Or generate a drawn world. Free, no account."
+  h1="Hand-drawn fantasy map maker"
+  crumb="Hand-drawn maps"
+  schema={[faqSchema(faq)]}
+>
+  <p class="lead">
+    Paint a fantasy map the way old atlases look: coasts and forests laid with a brush, mountains, ships and monsters set as drawings, rivers and borders
+    as lines. Loremapper does it in the browser, for free, and the same map goes down to the streets of its towns.
+  </p>
+  <Shot first img={IMG.drawn} alt="A hand-drawn fantasy map in Loremapper at three scales: an island kingdom, the Selenrock Mountains and the streets of a harbour town" caption="One drawn map near and far: the island, its mountains, a town by the sea." />
+
+  <h2>What you paint with</h2>
+  <table class="facts">
+    <tbody>
+      <tr><th>Land and water</th><td>A brush lays both. Coasts can be beaches or cliffs.</td></tr>
+      <tr><th>Biomes</th><td>Some thirty, each wood with its own trees, from steppe and jungle to lava, giant mushrooms and crystals. You can make your own.</td></tr>
+      <tr><th>Drawings</th><td>About 400: mountains, trees, ships, castles, ruins, monsters, street furniture. Add your own pictures.</td></tr>
+      <tr><th>Lines</th><td>Rivers that lead to the sea, roads that find bridges and gates, borders and sea routes.</td></tr>
+      <tr><th>Settlements</th><td>Laid out as a plan you see first, then changed house by house.</td></tr>
+      <tr><th>For the table</th><td>Secrets, fog of war and a separate picture for the players.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Close up, nothing is blurred</h2>
+  <p>
+    A picture enlarged turns to mush. A drawn map here is drawn again for each scale: from afar a town is a mark, then a shape of its own, then streets,
+    houses, gardens and fields seen from the side.
+  </p>
+  <Shot img={IMG.drawnStreets} alt="The market square of a desert harbour town on a drawn map in Loremapper, with flat-roofed houses and domes" caption="A desert town on a drawn map, close up." />
+
+  <h2>Or start from a generated world</h2>
+  <p>
+    Ten kinds of drawn worlds can be generated: one like the Earth, southern seas, volcanoes, ice, desert, jungle, mushrooms, crystals, a world after the
+    end, and a patchwork of them all. Choose a size from a single valley to a whole planet, and go on painting from there.
+  </p>
+  <Shot img={IMG.drawnWorlds} alt="Five kinds of drawn fantasy worlds generated in Loremapper: volcanoes, mushrooms, ice, crystals and jungle" />
+
+  <h2>How to draw a fantasy map</h2>
+  <ol class="steps">
+    <li><a href={EDITOR}>Open the editor</a> and choose <b>New map → Drawn map</b>.</li>
+    <li>Take <b>A clean sheet</b>, or <b>Generate a map</b> and change it.</li>
+    <li>Paint the land, then the forests and deserts on it. Set the mountains, then lead rivers from them to the sea.</li>
+    <li>Place towns and join them with roads. Draw borders and write the names.</li>
+    <li>Export a PNG or JPEG, the whole map or what is in view.</li>
+  </ol>
+  <Shot img={IMG.drawnOwn} alt="On the left a map of the Mediterranean in Loremapper, on the right the same sea traced as a hand-drawn map with ships and lettering" caption="A map of the real Mediterranean, and the same sea traced by hand." />
+
+  <h2>Questions</h2>
+  <Questions faq={faq} />
+
+  <p>
+    See also: <a href={routeIn('guide', 'en')}>how to make a fantasy map</a> · <a href={routeIn('cities', 'en')}>the city generator</a> ·
+    <a href={routeIn('vsInkarnate', 'en')}>Loremapper and Inkarnate</a> · <a href={routeIn('facts', 'en')}>all facts</a>
+  </p>
+</Article>

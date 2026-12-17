@@ -1,0 +1,14 @@
+---
+interface Props {
+  faq: [question: string, answer: string][];
+}
+---
+
+{
+  Astro.props.faq.map(([q, a]) => (
+    <details>
+      <summary>{q}</summary>
+      <p>{a}</p>
+    </details>
+  ))
+}

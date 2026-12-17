@@ -5,10 +5,10 @@
  * Corrections are welcome (GitHub issues).
  */
 export const CHECKED = '2026-11-06';
-export const CHECKED_TEXT = { en: 'November 2026; Inkarnate in December 2026', ru: 'ноябрь 2026, Inkarnate — декабрь 2026' };
+export const CHECKED_TEXT = { en: 'November 2026; Inkarnate and Watabou in December 2026', ru: 'ноябрь 2026, Inkarnate и Watabou — декабрь 2026' };
 
 export interface Tool {
-  id: 'inkarnate' | 'azgaar' | 'wonderdraft';
+  id: 'inkarnate' | 'azgaar' | 'wonderdraft' | 'watabou';
   name: string;
   site: string;
   /** When it was last read, if later than the rest. */
@@ -33,7 +33,7 @@ export const LOREMAPPER: Record<'en' | 'ru', Record<RowKey, string>> = {
     what: 'A fantasy map generator and editor: worlds with real terrain, cities, villages and battlefields on them, and hand-painted maps',
     how: 'Generated from a seed (terrain, climate, realms, towns) or painted by hand, then edited in every part',
     platform: 'Browser; can also run on your own computer',
-    cost: 'Free, with nothing held back; pictures up to 12,288 pixels wide',
+    cost: 'Free, with nothing held back; pictures of world maps up to 12,288 pixels wide',
     source: 'Open source (MIT)',
     account: 'None; maps stay in your browser',
   },
@@ -41,7 +41,7 @@ export const LOREMAPPER: Record<'en' | 'ru', Record<RowKey, string>> = {
     what: 'Генератор и редактор фэнтези-карт: миры с настоящим рельефом, города, деревни и поля битв на них, рисованные карты',
     how: 'Генерация по сиду (рельеф, климат, государства, города) или рисование кистью, затем правка любой части',
     platform: 'Браузер; можно запустить и на своём компьютере',
-    cost: 'Бесплатно и без ограничений; картинки шириной до 12 288 пикселей',
+    cost: 'Бесплатно и без ограничений; картинки карт мира шириной до 12 288 пикселей',
     source: 'Открытый код (MIT)',
     account: 'Не нужна; карты остаются в браузере',
   },
@@ -120,4 +120,32 @@ export const TOOLS: Tool[] = [
   },
 ];
 
-export const tool = (id: Tool['id']) => TOOLS.find((t) => t.id === id)!;
+/** Makers of towns alone: they have a page of their own and stand apart from the table of map editors. */
+export const TOWN_TOOLS: Tool[] = [
+  {
+    id: 'watabou',
+    name: 'Watabou’s City Generator',
+    site: 'https://watabou.itch.io/medieval-fantasy-city-generator',
+    checked: '2026-12-17',
+    rows: {
+      en: {
+        what: 'A generator of random medieval city layouts, one of a family: villages, neighbourhoods, dwellings, dungeons, caves',
+        how: 'Generated at the size asked for; a right-click menu holds the options',
+        platform: 'Browser',
+        cost: 'Free',
+        source: 'Source code available on GitHub (the city generator)',
+        account: 'Not mentioned',
+      },
+      ru: {
+        what: 'Генератор случайных планов средневековых городов, один из целой семьи: деревни, кварталы, жилища, подземелья, пещеры',
+        how: 'Генерация города нужного размера; настройки в меню по правому щелчку',
+        platform: 'Браузер',
+        cost: 'Бесплатно',
+        source: 'Код генератора городов доступен на GitHub',
+        account: 'Не упоминается',
+      },
+    },
+  },
+];
+
+export const tool = (id: Tool['id']) => [...TOOLS, ...TOWN_TOOLS].find((t) => t.id === id)!;
