@@ -102,6 +102,39 @@ h3 {
 .top .lang:hover {
   color: var(--text);
 }
+/* (framed, so it is seen beside the links; the chief button stays the editor's) */
+.top .support {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 8px;
+  color: var(--accent-2);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.top .support:hover {
+  border-color: var(--accent);
+}
+.top .support svg {
+  flex: none;
+  color: var(--accent);
+}
+/* (where the header is short of room, the heart alone) */
+@media (max-width: 1040px) {
+  .top .support span {
+    display: none;
+  }
+}
+/* (and on a phone the compass stands for the name, which the page begins with) */
+@media (max-width: 420px) {
+  .top .brand span {
+    display: none;
+  }
+}
 .btn {
   display: inline-flex;
   align-items: center;

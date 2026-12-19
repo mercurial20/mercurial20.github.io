@@ -5,7 +5,7 @@
 import { headline, LATEST, plain, RELEASES, type Release } from './changelog';
 import { CHECKED_TEXT, LOREMAPPER, TOOLS, TOWN_TOOLS } from './compare';
 import { FACTS, FACTS_CHECKED, FAQ, SUITS, WHAT } from './facts';
-import { EDITOR, GITHUB, REDDIT, ROUTES, SITE, type Lang, type PageId } from './i18n';
+import { EDITOR, GITHUB, REDDIT, ROUTES, SITE, SUPPORT, type Lang, type PageId } from './i18n';
 
 const url = (p: PageId, lang: Lang = 'en') => SITE + (ROUTES[p][lang] ?? ROUTES[p].en);
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
@@ -66,6 +66,7 @@ ${list(SUITS.en.no)}
 
 - [Full changelog](${GITHUB}/blob/main/CHANGELOG.md)
 - [Community: r/LoreMapper](${REDDIT})
+- [Support the project on Ko-fi](${SUPPORT}) (voluntary)
 `;
 }
 

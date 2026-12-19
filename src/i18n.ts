@@ -32,6 +32,8 @@ export const SITE = 'https://mercurial20.github.io';
 export const EDITOR = 'https://mercurial20.github.io/loremapper/';
 export const GITHUB = 'https://github.com/mercurial20/loremapper';
 export const REDDIT = 'https://www.reddit.com/r/LoreMapper/';
+/** Where the project can be supported. */
+export const SUPPORT = 'https://ko-fi.com/loremapper';
 
 export const UI = {
   en: {
@@ -42,6 +44,8 @@ export const UI = {
     footer: 'Loremapper is a free, non-commercial, open-source project under the MIT License. Your maps stay in your browser.',
     source: 'Source code',
     community: 'Community',
+    support: 'Support',
+    supportOn: 'Support on Ko-fi',
     lang: 'Русский',
     home: 'Home',
   },
@@ -53,6 +57,8 @@ export const UI = {
     footer: 'Loremapper — бесплатный некоммерческий проект с открытым кодом (лицензия MIT). Ваши карты остаются в вашем браузере.',
     source: 'Исходный код',
     community: 'Сообщество',
+    support: 'Поддержать',
+    supportOn: 'Поддержать на Ko-fi',
     lang: 'English',
     home: 'Главная',
   },

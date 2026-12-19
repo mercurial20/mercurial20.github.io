@@ -3,7 +3,7 @@ import '@fontsource-variable/cinzel';
 import '@fontsource-variable/eb-garamond';
 import '@fontsource-variable/inter';
 import '../styles/site.css';
-import { EDITOR, GITHUB, REDDIT, ROUTES, routeIn, SITE, UI, type Lang, type PageId } from '../i18n';
+import { EDITOR, GITHUB, REDDIT, ROUTES, routeIn, SITE, SUPPORT, UI, type Lang, type PageId } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -70,6 +70,10 @@ const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : 
         {navItems.map((n) => <a href={n.href} aria-current={n.id === section ? 'page' : undefined}>{n.label}</a>)}
       </nav>
       <a class="lang" href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
+      <a class="support" href={SUPPORT} aria-label={ui.supportOn} title={ui.supportOn}>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z" /></svg>
+        <span>{ui.support}</span>
+      </a>
       <a class="btn primary" href={EDITOR}>{ui.openShort}</a>
     </header>
     <main>
@@ -90,6 +94,7 @@ const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : 
         <a href={ROUTES.releases.en} hreflang="en">{ui.nav.releases}</a>
         <a href={GITHUB}>{ui.source}</a>
         <a href={REDDIT}>{ui.community}: r/LoreMapper</a>
+        <a href={SUPPORT}>{ui.supportOn}</a>
         <a href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
       </p>
     </footer>

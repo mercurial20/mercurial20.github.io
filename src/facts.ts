@@ -28,7 +28,7 @@ export const FACTS: Record<Lang, Section[]> = {
       id: 'basics',
       title: 'The basics',
       items: [
-        ['Price', 'Free. A non-commercial project with no paid version, premium features or ads.'],
+        ['Price', 'Free. A non-commercial project with no paid version, premium features or ads. Those who wish can support it on Ko-fi; it is voluntary and unlocks nothing.'],
         ['Licence', 'MIT, open source on GitHub.'],
         ['Where it runs', 'In a desktop browser with WebGL 2, nothing to install. You can also run your own copy with Docker or Node.js. Phones and tablets open maps to view, not to edit.'],
         ['Account', 'None. Maps are saved in your browser and are never uploaded.'],
@@ -116,7 +116,7 @@ export const FACTS: Record<Lang, Section[]> = {
       id: 'basics',
       title: 'Главное',
       items: [
-        ['Цена', 'Бесплатно. Некоммерческий проект без платной версии, премиум-функций и рекламы.'],
+        ['Цена', 'Бесплатно. Некоммерческий проект без платной версии, премиум-функций и рекламы. Желающие могут поддержать его на Ko-fi: это добровольно и ничего не открывает.'],
         ['Лицензия', 'MIT, открытый код на GitHub.'],
         ['Где работает', 'В браузере на компьютере с WebGL 2, устанавливать ничего не нужно. Можно запустить и свою копию через Docker или Node.js. На телефоне и планшете карты можно смотреть, но не править.'],
         ['Регистрация', 'Не нужна. Карты сохраняются в вашем браузере и никуда не отправляются.'],
