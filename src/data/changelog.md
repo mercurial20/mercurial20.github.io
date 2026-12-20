@@ -6,6 +6,55 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0-alpha.1] — 2026-12-20
+
+### Added
+
+- **Tablets and phones.** Loremapper is worked by touch. A tablet, or an open folding phone, has the whole editor: the map takes the screen, the tasks are a bar under it or a rail beside it, and the panels lie over the map and fold away. A phone has a light editor: everything but the world's relief brushes and the inside of a place. The layout follows the window's width and changes as it stands when a folding phone is opened. Till now any touch device was given a read-only viewer, however large its screen.
+- **Fingers on the map:** one finger works the tool in hand, two move and zoom the map whatever the tool; with *Select* a finger dragged off what is picked moves the map; with a pen in use, fingers only move the map.
+- **Buttons for what a keyboard does:** the keys a tool asks to be held stay lit on the map until tapped again, each named by what it does with that tool, and a line being drawn has *Done*, *Take back a point* and *Cancel*.
+- **A place's 3D view by touch:** a stick for walking and flying, up and down in a flight, buttons to end a road or a wall or to cancel; and when a device takes the view's graphics away for want of memory, the view says so and offers the way back.
+- **Add to Home Screen:** Loremapper has a web manifest and icons, and opens from the Home Screen as an app of its own. On an iPhone or iPad the list of maps advises it, because Safari may delete the maps of a site not opened for a week.
+
+### Changed
+
+- **The read-only viewer** opens only when the address asks for it (`?viewer=1`), no longer on every phone and tablet.
+- **Less is kept in memory on a phone or a tablet** (undo steps, tiles drawn close up, far land in a 3D flight), and a drawn map is drawn no finer than two pixels to one.
+- **When the browser has no room left to save a map**, the notice says so and what to do.
+- **The top bar** puts what is used least behind a *More* button where it does not fit.
+- **Analytics:** the use by touch is counted (opened on a touch device and how wide its window is, whether from the Home Screen, and which of the touch controls were used), from fixed lists as ever: never the device.
+
+## [1.5.9-alpha.1] — 2026-12-20
+
+### Added
+
+- **A place in 3D (an early look).** Inside a detail place of a world's map, the *3D* button shows it standing: its ground and water, buildings, walls, fences, plots, roads and trees, with the land around it out to the horizon. Look round it (*Orbit*), walk in it (*Walk*) or fly over the world from it (*Fly*; <kbd>V</kbd> changes the camera), by morning, day, golden hour or dusk. The Building tool and the Road tool work in the view as on the map, and all of it is undone and redone with the rest. The other places of the map stand beyond the place, grass grows about the camera, clouds cast their shade and birds fly. It needs WebGL2, and it is not for drawn maps, which have no heights.
+- **A drawn map has a world's tasks and tools**, so a map of either kind is learnt once: the world's tasks in the world's order (World, Relief, Water, Climate, Countries, Places, Names), the *View* menu in the top bar, *Map settings*, *What's new*, the links to GitHub, Reddit and feedback, and the world's keys.
+- **On a drawn map, as on a world's:** the bar under the map says where the pointer is and what lies there; rivers have the world's sizes, and rivers, roads, routes and borders have their names written along them; a name has the world's fonts, capitals and italic; the Eraser takes the points of rivers, roads and borders and names too; a road may be coloured and turned about; Export has a tab for the picture and one for the project.
+- **A settlement on a drawn map is joined by road to its neighbours**, whether it was generated or built by hand, and a settlement beside a road gets a road of its own to it.
+- **A drawn planet's sheet may be shown once**, with its sides (*View → Repeat sideways*), and a drawn map opens where it was left.
+
+### Changed
+
+- **Analytics:** a visit to the 3D view is counted (opened, could not be opened, left, and of a view left: how long, how smoothly it was drawn, which cameras, how far a flight went, whether anything was built), from fixed lists as ever. The table in the README has it.
+
+## [1.5.8-alpha.1] — 2026-12-19
+
+### Added
+
+- **Support Loremapper on Ko-fi.** A *Support* button in the top bar opens [the project's page](https://ko-fi.com/loremapper). A small card reminds of it now and then, at most once in 30 days. It is voluntary: everything stays free, with no ads and no paid features.
+- **The invitation to share a saved picture** on r/LoreMapper now follows an export of a drawn map too, as on a world's map.
+
+### Fixed
+
+- **The window after an export** holds all its buttons in Russian too.
+
+## [1.5.7-alpha.2] — 2026-12-17
+
+### Fixed
+
+- **The outline of a picked sea, lake, island or land on a drawn map** follows the shore at any zoom. Close up it used to run in straight lines across bays and over land.
+
 ## [1.5.7-alpha.1] — 2026-12-17
 
 ### Added
@@ -665,7 +714,11 @@ First public beta.
 - Export to PNG (current view or whole planet, complete map or revealed areas only), 16/8-bit heightmap PNG, and `.loremap` project archives with re-import.
 - Docker image (nginx) and `compose.yaml` for one-command self-hosting.
 
-[Unreleased]: https://github.com/mercurial20/loremapper/compare/v1.5.7-alpha.1...HEAD
+[Unreleased]: https://github.com/mercurial20/loremapper/compare/v1.6.0-alpha.1...HEAD
+[1.6.0-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.9-alpha.1...v1.6.0-alpha.1
+[1.5.9-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.8-alpha.1...v1.5.9-alpha.1
+[1.5.8-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.7-alpha.2...v1.5.8-alpha.1
+[1.5.7-alpha.2]: https://github.com/mercurial20/loremapper/compare/v1.5.7-alpha.1...v1.5.7-alpha.2
 [1.5.7-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.6-alpha.1...v1.5.7-alpha.1
 [1.5.6-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.5-alpha.3...v1.5.6-alpha.1
 [1.5.5-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.4-alpha.2...v1.5.5-alpha.1

@@ -32,7 +32,7 @@ export const LOREMAPPER: Record<'en' | 'ru', Record<RowKey, string>> = {
   en: {
     what: 'A fantasy map generator and editor: worlds with real terrain, cities, villages and battlefields on them, and hand-painted maps',
     how: 'Generated from a seed (terrain, climate, realms, towns) or painted by hand, then edited in every part',
-    platform: 'Browser; can also run on your own computer',
+    platform: 'Browser, on a computer, a tablet or a phone; you can also run your own copy',
     cost: 'Free, with nothing held back; pictures of world maps up to 12,288 pixels wide',
     source: 'Open source (MIT)',
     account: 'None; maps stay in your browser',
@@ -40,7 +40,7 @@ export const LOREMAPPER: Record<'en' | 'ru', Record<RowKey, string>> = {
   ru: {
     what: 'Генератор и редактор фэнтези-карт: миры с настоящим рельефом, города, деревни и поля битв на них, рисованные карты',
     how: 'Генерация по сиду (рельеф, климат, государства, города) или рисование кистью, затем правка любой части',
-    platform: 'Браузер; можно запустить и на своём компьютере',
+    platform: 'Браузер на компьютере, планшете или телефоне; можно запустить и свою копию',
     cost: 'Бесплатно и без ограничений; картинки карт мира шириной до 12 288 пикселей',
     source: 'Открытый код (MIT)',
     account: 'Не нужна; карты остаются в браузере',

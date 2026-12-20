@@ -8,7 +8,7 @@
 import type { Lang } from './i18n';
 
 /** The app's version these facts were last checked against. */
-export const FACTS_CHECKED = { version: '1.5.7-alpha.1', date: '2026-12-17' };
+export const FACTS_CHECKED = { version: '1.6.0-alpha.1', date: '2026-12-20' };
 
 export interface Section {
   id: string;
@@ -30,7 +30,7 @@ export const FACTS: Record<Lang, Section[]> = {
       items: [
         ['Price', 'Free. A non-commercial project with no paid version, premium features or ads. Those who wish can support it on Ko-fi; it is voluntary and unlocks nothing.'],
         ['Licence', 'MIT, open source on GitHub.'],
-        ['Where it runs', 'In a desktop browser with WebGL 2, nothing to install. You can also run your own copy with Docker or Node.js. Phones and tablets open maps to view, not to edit.'],
+        ['Where it runs', 'In a browser with WebGL 2, nothing to install: on a computer, a tablet or a phone. Maps are made on all three, with a mouse or by touch. A tablet has the whole editor; a phone has a lighter one. You can also run your own copy with Docker or Node.js.'],
         ['Account', 'None. Maps are saved in your browser and are never uploaded.'],
         ['Languages', 'English and Russian.'],
         ['Status', 'Alpha, actively developed. Keep a backup of maps you care about.'],
@@ -97,7 +97,7 @@ export const FACTS: Record<Lang, Section[]> = {
       items: [
         ['Picture', 'Free, up to 12,288 pixels wide for world maps (PNG) and up to 8,192 for drawn maps (PNG or JPEG). The view on screen is drawn anew at that size, so a town close up stays sharp. Planets can be exported in several map projections, including a globe.'],
         ['Heightmap', '16-bit or 8-bit greyscale PNG of a world map, for Unreal, Unity, Godot, Blender and similar tools.'],
-        ['Project file', '.loremap for world maps, .loredraw for drawn maps. A full backup you can open on another computer.'],
+        ['Project file', '.loremap for world maps, .loredraw for drawn maps. A full backup you can open on another device.'],
       ],
     },
     {
@@ -107,7 +107,8 @@ export const FACTS: Record<Lang, Section[]> = {
         ['Tactical grids', 'Battlefields can be made on the map, but there is no square or hex grid over them, no tokens and no interiors of buildings.'],
         ['Cultures and politics', 'No simulated religions, economies or diplomacy. Realms and settlements can be generated; their history is yours to write.'],
         ['Working together', 'No shared editing online. You share a picture or a project file.'],
-        ['Phones', 'Viewing only.'],
+        ['Phones', 'A phone has a lighter editor: the relief brushes of a world and the inside of a place (buildings, walls, plots) are left to a tablet or a computer.'],
+        ['Between devices', 'Maps are not synced. A map lives in the browser it was made in; to move it to another device, export a project file and import it there.'],
       ],
     },
   ],
@@ -118,7 +119,7 @@ export const FACTS: Record<Lang, Section[]> = {
       items: [
         ['Цена', 'Бесплатно. Некоммерческий проект без платной версии, премиум-функций и рекламы. Желающие могут поддержать его на Ko-fi: это добровольно и ничего не открывает.'],
         ['Лицензия', 'MIT, открытый код на GitHub.'],
-        ['Где работает', 'В браузере на компьютере с WebGL 2, устанавливать ничего не нужно. Можно запустить и свою копию через Docker или Node.js. На телефоне и планшете карты можно смотреть, но не править.'],
+        ['Где работает', 'В браузере с WebGL 2, устанавливать ничего не нужно: на компьютере, планшете или телефоне. Карты создаются на всех трёх, мышью или пальцами. На планшете редактор полный, на телефоне облегчённый. Можно запустить и свою копию через Docker или Node.js.'],
         ['Регистрация', 'Не нужна. Карты сохраняются в вашем браузере и никуда не отправляются.'],
         ['Языки', 'Русский и английский.'],
         ['Состояние', 'Альфа-версия, активно развивается. Храните резервные копии важных карт.'],
@@ -185,7 +186,7 @@ export const FACTS: Record<Lang, Section[]> = {
       items: [
         ['Картинка', 'Бесплатно, шириной до 12 288 пикселей для карт мира (PNG) и до 8192 для рисованных (PNG или JPEG). Вид на экране рисуется заново в этом размере, поэтому город вблизи остаётся чётким. Планету можно выгрузить в нескольких картографических проекциях, в том числе глобусом.'],
         ['Карта высот', 'Серый PNG, 16 или 8 бит, для карт мира. Подходит для Unreal, Unity, Godot, Blender и похожих программ.'],
-        ['Файл проекта', '.loremap для карт мира и .loredraw для рисованных. Это полная резервная копия, её можно открыть на другом компьютере.'],
+        ['Файл проекта', '.loremap для карт мира и .loredraw для рисованных. Это полная резервная копия, её можно открыть на другом устройстве.'],
       ],
     },
     {
@@ -195,7 +196,8 @@ export const FACTS: Record<Lang, Section[]> = {
         ['Тактическая сетка', 'Поле битвы на карте сделать можно, но клеток и гексов поверх него нет, как и фишек и интерьеров зданий.'],
         ['Культуры и политика', 'Религии, экономика и дипломатия не моделируются. Государства и поселения можно сгенерировать, а их историю пишете вы.'],
         ['Совместная работа', 'Редактировать карту вместе по сети нельзя. Можно передать картинку или файл проекта.'],
-        ['Телефоны', 'Только просмотр.'],
+        ['Телефоны', 'На телефоне редактор облегчённый: кисти рельефа мира и внутренность места (здания, стены, наделы) оставлены планшету и компьютеру.'],
+        ['Между устройствами', 'Карты не синхронизируются. Карта хранится в том браузере, где её создали; чтобы перенести её на другое устройство, выгрузите файл проекта и откройте его там.'],
       ],
     },
   ],
@@ -213,7 +215,7 @@ export const FAQ: Record<Lang, [question: string, answer: string][]> = {
     ['Can it make battle maps?', 'It makes battlefields on the world map itself: a place in fine detail with its own ground, the camps of two armies, or the streets of a town. There is no square or hex grid, and there are no building interiors.'],
     ['What can I export?', 'Pictures up to 12,288 pixels wide (8,192 for drawn maps), 16-bit heightmaps of world maps for game engines, and project files to back up or move your maps.'],
     ['How is it different from Inkarnate or Azgaar?', 'Loremapper generates a world with real terrain and lets you zoom into it, down to the streets of a town or a battlefield, all free. In Inkarnate maps are painted by hand from a large art library. Azgaar’s Fantasy Map Generator makes whole worlds with cultures and states.'],
-    ['Does it work on a phone?', 'You can view maps on phones and tablets. Editing needs a computer.'],
+    ['Does it work on a phone or a tablet?', 'Yes. You can make your own maps on a tablet or a phone as well as on a computer, working the map with your fingers. A tablet has the whole editor. A phone has a lighter one: everything but the relief brushes of a world and the inside of a place (buildings, walls, plots).'],
   ],
   ru: [
     ['Loremapper бесплатный?', 'Да. Это некоммерческий проект с открытым кодом под лицензией MIT: нет платной версии, премиум-функций и рекламы.'],
@@ -225,7 +227,7 @@ export const FAQ: Record<Lang, [question: string, answer: string][]> = {
     ['Можно ли сделать карту сражения?', 'Да, поле битвы делается прямо на карте мира: подробное место со своим рельефом, лагеря двух армий или улицы города. Клеток и гексов для боя нет, интерьеров зданий тоже.'],
     ['Что можно выгрузить?', 'Картинки шириной до 12 288 пикселей (рисованные карты до 8192), 16-битные карты высот для игровых движков и файлы проекта для резервной копии или переноса.'],
     ['Чем он отличается от Inkarnate или Azgaar?', 'Loremapper создаёт мир с настоящим рельефом, и к нему можно приблизиться до улиц города или поля битвы, всё бесплатно. В Inkarnate карты рисуют вручную из большой библиотеки рисунков. Azgaar’s Fantasy Map Generator создаёт целые миры с культурами и государствами.'],
-    ['Работает ли он на телефоне?', 'Смотреть карты можно на телефоне и планшете. Для редактирования нужен компьютер.'],
+    ['Работает ли он на телефоне и планшете?', 'Да. Свои карты можно создавать на планшете и телефоне так же, как на компьютере: карта управляется пальцами. На планшете редактор полный. На телефоне он облегчённый: в нём есть всё, кроме кистей рельефа мира и внутренности места (здания, стены, наделы).'],
   ],
 };
 
@@ -238,11 +240,12 @@ export const SUITS: Record<Lang, { yes: string[]; no: string[] }> = {
       'the terrain should be believable, or should go into a game engine as a heightmap',
       'a game master needs one map for themselves and another for the players',
       'a story takes place in a changed version of the real Earth',
+      'the map is to be made on a tablet or a phone as well as on a computer',
     ],
     no: [
       'a tactical map with a square or hex grid, tokens or building interiors is needed',
       'cultures, religions and politics should be generated as well: Azgaar’s Fantasy Map Generator does that',
-      'the map has to be edited on a phone, or by several people at once',
+      'several people have to edit the map at once, or the map has to follow its author from one device to another by itself',
     ],
   },
   ru: {
@@ -252,11 +255,12 @@ export const SUITS: Record<Lang, { yes: string[]; no: string[] }> = {
       'важен правдоподобный рельеф или карта высот для игрового движка',
       'мастеру нужна одна карта для себя и другая для игроков',
       'действие происходит на изменённой версии настоящей Земли',
+      'карту хочется делать на планшете или телефоне, а не только на компьютере',
     ],
     no: [
       'нужна тактическая карта с клетками или гексами, фишки или интерьеры зданий',
       'нужно сгенерировать ещё и культуры, религии и политику: это умеет Azgaar’s Fantasy Map Generator',
-      'карту нужно править на телефоне или вместе с другими по сети',
+      'карту нужно править вместе с другими по сети, или она должна сама появляться на всех устройствах автора',
     ],
   },
 };

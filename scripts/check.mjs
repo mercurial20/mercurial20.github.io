@@ -49,7 +49,7 @@ for (const [file, text] of Object.entries(html)) {
 
 const files = { ...html, ...Object.fromEntries(['llms.txt', 'llms-full.txt'].map((f) => [f, readFileSync(join(DIST, f), 'utf8')])) };
 for (const f of ['llms.txt', 'llms-full.txt', 'facts/index.html', 'ru/fakty/index.html', 'releases/index.html', 'index.html']) if (!files[f]?.includes(latest)) say(f, `does not tell of the latest version, ${latest}`);
-const STALE = [/does not make battle maps/i, /не делает боевые карты/i, /not city or battle maps/i, /makes world and region maps:/i, /does not generate (peoples|countries|states)/i, /\bundefined\b/, /\[object Object\]/];
+const STALE = [/does not make battle maps/i, /не делает боевые карты/i, /not city or battle maps/i, /makes world and region maps:/i, /does not generate (peoples|countries|states)/i, /Editing needs a computer/i, /open maps to view, not to edit/i, /для редактирования нужен компьютер/i, /\bundefined\b/, /\[object Object\]/];
 for (const [f, text] of Object.entries(files)) for (const re of STALE) if (f !== 'releases/index.html' && re.test(text.replace(/<script type="module"[\s\S]*?<\/script>/g, ''))) say(f, `says what is not so: ${re}`);
 
 const map = readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8');

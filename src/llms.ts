@@ -111,7 +111,7 @@ ${list(compare)}
 - New map offers a generated world, a real-world region, a built-in world, a drawn map or an empty map.
 - To build a town on a world map: open Places, put a place on the map, enter it, then press Generate in the bar over the map and choose what to build.
 - To keep something from the players: select it and press Keep secret, then use Export → Map image and set "The map is for" to the players.
-- The editor draws on a canvas, so most of the work is done with the mouse. Pressing ? shows the keyboard shortcuts.
+- The editor draws on a canvas. On a computer the work is done with the mouse, and pressing ? shows the keyboard shortcuts. On a tablet or a phone it is done by touch: one finger works the tool in hand, two fingers move and zoom the map, and buttons on the map stand for the keys. A tablet has the whole editor; a phone has a lighter one, without the relief brushes of a world and the inside of a place.
 - Maps live in the browser they were made in. To move one, use Export → Editable project and import the file elsewhere.
 
 ## Recent releases

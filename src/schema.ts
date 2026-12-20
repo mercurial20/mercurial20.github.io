@@ -11,7 +11,7 @@ export const appSchema = (lang: Lang) => ({
   url: EDITOR,
   description: WHAT[lang],
   applicationCategory: 'DesignApplication',
-  operatingSystem: 'Any desktop operating system with a modern web browser',
+  operatingSystem: 'Any operating system with a modern web browser: computers, tablets and phones',
   browserRequirements: 'Requires JavaScript and WebGL 2',
   softwareVersion: LATEST.version,
   dateModified: LATEST.date,
