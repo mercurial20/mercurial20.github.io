@@ -1,6 +1,9 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import Base from './Base.astro';
 import { EDITOR, routeIn, SITE, UI, type Lang, type PageId } from '../i18n';
+import { CUT } from '../images';
 
 interface Props {
   lang: Lang;
@@ -15,9 +18,23 @@ interface Props {
   /** Written as an article (a guide), with dates. */
   article?: { published: string; modified: string };
   schema?: object[];
+  /** The field of colour the page opens with. */
+  tone?: string;
+  /** For pages that are read through rather than looked at: a smaller heading. */
+  small?: boolean;
+  /** Paper figures standing on the opening's lower edge, and how tall each is. */
+  cut?: [name: keyof typeof CUT, tall: number][];
+  /** The picture that runs from edge to edge under the opening. */
+  art?: ImageMetadata;
+  alt?: string;
+  caption?: string;
+  /** Which part of the picture is kept when the window is narrow. */
+  focus?: string;
+  /** The pages to go on to, with what is there. */
+  next?: [page: PageId, name: string][];
 }
 
-const { lang, page, title, description, h1, crumb, parent, article, schema = [] } = Astro.props;
+const { lang, page, title, description, h1, crumb, parent, article, schema = [], tone = 'f-sea', small = false, cut = [], art, alt = '', caption, focus = '50% 50%', next = [] } = Astro.props;
 const ui = UI[lang];
 const url = SITE + routeIn(page, lang);
 const trail = [{ name: ui.home, href: routeIn('home', lang) }, ...(parent ? [{ name: parent.name, href: routeIn(parent.page, lang) }] : [])];
@@ -46,21 +63,152 @@ const all: object[] = [
     : []),
   ...schema,
 ];
+const T = lang === 'en' ? { crumbs: 'Breadcrumbs', go: 'Go on from here', try: 'Try it now', free: 'Free, in the browser, no account.' } : { crumbs: 'Навигация', go: 'Куда дальше', try: 'Попробуйте сейчас', free: 'Бесплатно, в браузере, без регистрации.' };
 ---
 
-<Base lang={lang} page={page} title={title} description={description} schema={all}>
-  <nav class="crumbs" aria-label={lang === 'en' ? 'Breadcrumbs' : 'Навигация'}>
-    {trail.map((c) => <><a href={c.href}>{c.name}</a> › </>)}<span>{crumb}</span>
-  </nav>
-  <article class="prose">
-    <h1>{h1}</h1>
+<Base lang={lang} page={page} title={title} description={description} schema={all} tone={tone}>
+  <article>
+    <header class:list={['open', tone, { small, peopled: cut.length }]}>
+      <nav class="crumbs" aria-label={T.crumbs}>
+        {trail.map((c) => <><a href={c.href}>{c.name}</a> / </>)}<span>{crumb}</span>
+      </nav>
+      <h1>{h1}</h1>
+      <div class="under">
+        <div class="lead"><slot name="lead" /></div>
+      </div>
+      {
+        cut.length > 0 && (
+          <div class="figures" aria-hidden="true">
+            {cut.map(([name, tall], i) => {
+              const c = CUT[name];
+              const h = Math.round(Math.min(c.height, tall * 300));
+              return <Image src={c} alt="" height={h} width={Math.round((h * c.width) / c.height)} loading="eager" style={`--t:${tall};--i:${i}`} />;
+            })}
+          </div>
+        )
+      }
+    </header>
+    {
+      art && (
+        <figure class="plate">
+          <Image src={art} alt={alt} width={Math.min(2000, art.width)} widths={[900, 1500, Math.min(2000, art.width)]} sizes="100vw" loading="eager" style={`object-position:${focus}`} />
+          {caption && <figcaption>{caption}</figcaption>}
+        </figure>
+      )
+    }
     <slot />
   </article>
-  <section class="band">
-    <div>
-      <h2>{lang === 'en' ? 'Try it — it is free' : 'Попробуйте — это бесплатно'}</h2>
-      <p>{ui.free}</p>
+  <section class="field f-amber on">
+    <div class="do">
+      <h2>{T.try}</h2>
+      <p class="lead">{T.free}</p>
+      <a class="btn huge" href={EDITOR}>{ui.open}</a>
     </div>
-    <a class="btn primary big" href={EDITOR}>{ui.open}</a>
+    {
+      next.length > 0 && (
+        <nav aria-label={T.go}>
+          <p>{T.go}</p>
+          <ul>
+            {next.map(([to, name]) => (
+              <li>
+                <a href={routeIn(to, lang)}>{name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
   </section>
 </Base>
+
+<style>
+  .open {
+    overflow: hidden;
+  }
+  .open .lead :global(p:last-child) {
+    margin: 0;
+  }
+  .figures {
+    position: absolute;
+    right: var(--side);
+    bottom: -4px;
+    display: flex;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .figures :global(img) {
+    width: auto;
+    height: calc(var(--t) * clamp(120px, 16vw, 290px));
+    max-width: none;
+    margin-left: -1.6vw;
+    transform-origin: 50% 100%;
+    animation: stand 0.95s calc(0.12s + var(--i) * 0.12s) both;
+  }
+  @keyframes -global-stand {
+    0% {
+      transform: perspective(900px) rotateX(-92deg);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    55% {
+      transform: perspective(900px) rotateX(14deg);
+    }
+    78% {
+      transform: perspective(900px) rotateX(-6deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .peopled .under {
+    max-width: 58%;
+  }
+  .on {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 60px clamp(28px, 5vw, 96px);
+    align-items: end;
+  }
+  .on h2 {
+    font-size: clamp(2.6rem, 6.4vw, 6.8rem);
+  }
+  .on .lead {
+    margin: 0.8em 0 1.4em;
+  }
+  .on nav p {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+  .on ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .on li {
+    border-top: 2px solid var(--rule);
+  }
+  .on li a {
+    display: block;
+    padding: 15px 0 17px;
+    color: var(--head);
+    font: 800 clamp(1.3rem, 2vw, 2rem) / 1.12 var(--display);
+    text-decoration: none;
+  }
+  .on li a:hover {
+    color: var(--mark);
+  }
+  @media (max-width: 860px) {
+    .on {
+      grid-template-columns: 1fr;
+    }
+    .peopled {
+      padding-bottom: 210px;
+    }
+    .peopled .under {
+      max-width: none;
+    }
+    .figures :global(img) {
+      height: calc(var(--t) * 112px);
+    }
+  }
+</style>

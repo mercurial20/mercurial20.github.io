@@ -1,11 +1,14 @@
 ---
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
 import Article from '../layouts/Article.astro';
+import Act from './Act.astro';
+import Points from './Points.astro';
+import Questions from './Questions.astro';
+import Terms from './Terms.astro';
 import { dateIn, LATEST } from '../changelog';
 import { FACTS, FACTS_CHECKED, FAQ, SUITS, WHAT } from '../facts';
-import { IMG } from '../images';
-import { EDITOR, routeIn, type Lang, type PageId } from '../i18n';
+import { ART, WORLD } from '../images';
+import { routeIn, type Lang, type PageId } from '../i18n';
 import { appSchema, faqSchema } from '../schema';
 
 interface Props {
@@ -24,8 +27,6 @@ const T = en
       suits: 'When Loremapper suits',
       other: 'When something else suits better',
       faq: 'Questions',
-      alt: 'A walled medieval town in Loremapper with its streets, houses and the fields around it',
-      caption: 'A town the generator laid out on a world map, with its fields.',
     }
   : {
       title: 'Факты о Loremapper: возможности, ограничения, цена и версия',
@@ -37,8 +38,6 @@ const T = en
       suits: 'Когда Loremapper подходит',
       other: 'Когда лучше взять другое',
       faq: 'Вопросы',
-      alt: 'Средневековый город со стеной в Loremapper: улицы, дома и поля вокруг',
-      caption: 'Город, который генератор построил на карте мира, и его поля.',
     };
 
 /** The pages that tell more of a section. */
@@ -49,71 +48,51 @@ const MORE: Record<string, [PageId, string][]> = {
   players: [['dnd', en ? 'Maps for D&D' : 'Карты для D&D']],
 };
 
-/** A picture under a section. */
-const SHOTS: Record<string, { img: ImageMetadata; alt: string }> = {
-  maps: { img: IMG.drawn, alt: en ? 'A drawn map in Loremapper at three scales: an island, its mountains and the streets of a harbour town' : 'Рисованная карта в Loremapper в трёх масштабах: остров, его горы и улицы портового города' },
-  cities: { img: IMG.citySquare, alt: en ? 'A market square and the streets about it in a generated city in Loremapper, the houses shown in 2.5D' : 'Рыночная площадь и улицы вокруг неё в сгенерированном городе Loremapper, дома показаны в 2.5D' },
+/** The colour of each section's field, and a picture under some. */
+const LOOK: Record<string, { tone: string; img?: ImageMetadata; alt?: string }> = {
+  basics: { tone: 'f-paper' },
+  maps: { tone: 'f-sea', img: WORLD.patchwork, alt: en ? 'A drawn world in Loremapper where snow, desert, lava, jungle and crystals lie side by side' : 'Рисованный мир в Loremapper, где рядом лежат снег, пустыня, лава, джунгли и кристаллы' },
+  generator: { tone: 'f-moss', img: ART.whole, alt: en ? 'A generated peninsula in Loremapper with ranges, rivers and forests' : 'Сгенерированный полуостров в Loremapper с хребтами, реками и лесами' },
+  cities: { tone: 'f-rust', img: ART.square, alt: en ? 'The market square of a generated city in Loremapper in 3D at the golden hour' : 'Рыночная площадь сгенерированного города в Loremapper в 3D на закате' },
+  editing: { tone: 'f-night' },
+  players: { tone: 'f-amber' },
+  export: { tone: 'f-paper' },
+  limits: { tone: 'f-sea' },
 };
+const next: [PageId, string][] = en
+  ? [['guides', 'Guides'], ['compare', 'Compare with other map makers'], ['generator', 'The world generator'], ['cities', 'The city generator']]
+  : [['guides', 'Руководства'], ['compare', 'Сравнить с другими редакторами'], ['generator', 'Генератор миров'], ['cities', 'Генератор городов']];
 ---
 
-<Article lang={lang} page="facts" title={T.title} description={T.description} h1={T.h1} crumb={T.crumb} schema={[appSchema(lang), faqSchema(FAQ[lang])]}>
-  <p class="lead">{WHAT[lang]}</p>
-  <p class="stamp">
-    {T.version}: <b>{LATEST.version}</b>, {dateIn(LATEST.date, lang)} · {T.checked}: {dateIn(FACTS_CHECKED.date, lang)} ({FACTS_CHECKED.version}) ·
-    <a href={routeIn('releases', 'en')}>{en ? 'all releases' : 'все версии (на английском)'}</a>
-  </p>
-  <figure>
-    <Image class="shot" src={IMG.city} alt={T.alt} width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="eager" />
-    <figcaption>{T.caption}</figcaption>
-  </figure>
+<Article lang={lang} page="facts" title={T.title} description={T.description} h1={T.h1} crumb={T.crumb} schema={[appSchema(lang), faqSchema(FAQ[lang])]} tone="f-night" small cut={[['stones-1', 0.55], ['monastery-1', 0.95]]} next={next}>
+  <Fragment slot="lead">
+    <p>{WHAT[lang]}</p>
+    <p class="stamp">
+      {T.version}: <b>{LATEST.version}</b>, {dateIn(LATEST.date, lang)} · {T.checked}: {dateIn(FACTS_CHECKED.date, lang)} ({FACTS_CHECKED.version}) ·
+      <a href={routeIn('releases', 'en')}>{en ? 'all releases' : 'все версии (на английском)'}</a>
+    </p>
+  </Fragment>
   {
     FACTS[lang].map((s) => (
-      <>
-        <h2 id={s.id}>{s.title}</h2>
-        <table class="facts">
-          <tbody>
-            {s.items.map(([name, text]) => (
-              <tr>
-                <th scope="row">{name}</th>
-                <td>{text}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {MORE[s.id] && (
+      <Act h2={s.title} id={s.id} tone={LOOK[s.id].tone} img={LOOK[s.id].img} alt={LOOK[s.id].alt}>
+        {MORE[s.id]?.map(([page, text]) => (
           <p>
-            {MORE[s.id].map(([page, text], i) => (
-              <>
-                {i > 0 && ' · '}
-                <a href={routeIn(page, lang)}>{text}</a>
-              </>
-            ))}
+            <a class="more" href={routeIn(page, lang)}>
+              {text}
+            </a>
           </p>
-        )}
-        {SHOTS[s.id] && (
-          <figure>
-            <Image class="shot" src={SHOTS[s.id].img} alt={SHOTS[s.id].alt} width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
-          </figure>
-        )}
-      </>
+        ))}
+        <Terms slot="more" items={s.items} />
+      </Act>
     ))
   }
-  <h2 id="suits">{T.suits}</h2>
-  <ul>{SUITS[lang].yes.map((s) => <li>{s}</li>)}</ul>
-  <h2 id="other">{T.other}</h2>
-  <ul>{SUITS[lang].no.map((s) => <li>{s}</li>)}</ul>
-
-  <h2 id="questions">{T.faq}</h2>
-  {
-    FAQ[lang].map(([q, a]) => (
-      <>
-        <h3>{q}</h3>
-        <p>{a}</p>
-      </>
-    ))
-  }
-  <p>
-    <a href={EDITOR}>{en ? 'Open the editor' : 'Открыть редактор'}</a> · <a href={routeIn('compare', lang)}>{en ? 'Compare with other map makers' : 'Сравнить с другими редакторами'}</a> ·
-    <a href={routeIn('guides', lang)}>{en ? 'Guides' : 'Руководства'}</a>
-  </p>
+  <Act h2={T.suits} id="suits" tone="f-moss">
+    <Points items={SUITS[lang].yes} />
+  </Act>
+  <Act h2={T.other} id="other" tone="f-rust">
+    <Points items={SUITS[lang].no} />
+  </Act>
+  <Act h2={T.faq} id="questions" tone="f-paper">
+    <Questions faq={FAQ[lang]} />
+  </Act>
 </Article>

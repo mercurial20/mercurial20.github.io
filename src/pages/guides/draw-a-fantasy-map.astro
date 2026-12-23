@@ -1,0 +1,66 @@
+---
+import Act from '../../components/Act.astro';
+import Terms from '../../components/Terms.astro';
+import Guide from '../../layouts/Guide.astro';
+import { routeIn } from '../../i18n';
+import { SCREEN } from '../../images';
+
+const steps = [
+  { name: 'Take a drawn map', text: 'In **New map** choose **Drawn map**. **A clean sheet** is open sea waiting for a brush. **Generate a map** gives you something to argue with. **Trace the open map** lays your world under the sheet. For this guide, take the second: it is easier to change a land than to face a blank one.', shot: 'drawn-new', alt: 'The New map dialog for drawn maps in Loremapper with ten kinds of worlds' },
+  { name: 'Choose its nature', text: 'Like the Earth, southern seas, volcanoes, a frozen world, desert, jungle, mushrooms, crystals, after the end, or a patchwork of them all. Below: how the land lies, how much sea, mountains, rivers and towns. Press **Another** until a shape catches your eye, then **Create the drawn map**.', shot: 'drawn-gen', alt: 'Settings of a generated drawn world in Loremapper: the shape of the land, sea, mountains, rivers, settlements and realms' },
+  { name: 'Paint the land', text: 'Under **Relief** take **Dry land** and lead the brush over the sea: a shore grows under it. **Ragged shore** makes it wilder. **Sea** takes land away. Here a new island has appeared in the south-west.', shot: 'drawn-land', alt: 'A new island painted with the dry land brush in the corner of a drawn map in Loremapper' },
+  { name: 'Grow a forest', text: 'Under **Climate** pick a biome and paint with it: pines, jungle, steppe, swamp, lava, giant mushrooms. The ground changes, and what grows there comes up by itself. **Density of what grows** says how thick.', shot: 'drawn-climate', alt: 'The biome brush in Loremapper with pictures of forests, open lands and deserts to paint with' },
+  { name: 'Raise a range', text: 'Back to **Relief**, **Mountain ranges**: choose the peaks and draw a line. The mountains stand up along it, each a little unlike the next, with woods at their feet.', shot: 'drawn-ranges', alt: 'A mountain range drawn along an island in Loremapper with one stroke of the brush' },
+  { name: 'Send the rivers down', text: 'Under **Water** click where a river begins and where it should go. It finds its way to the sea. Then set ships in the bays, a whale further out and a wreck where the reef is: some 400 drawings are at hand, and you can add your own.' },
+  { name: 'Place towns and roads', text: 'Under **Places** is every settlement on the map. Add your own, join them with **Road**, and the roads will find the bridges and the gates.', shot: 'drawn-places', alt: 'The list of settlements on a drawn map in Loremapper beside a land with roads and rivers' },
+  { name: 'Go into a town', text: 'Zoom into a mark, enter it, and there are streets, houses, piers and fields. Do not like it? Press **Generate one more**, or change it house by house.', shot: 'drawn-place', alt: 'A harbour town on a drawn map in Loremapper with its streets, piers and fields' },
+  { name: 'Sign it and take it', text: 'Draw borders under **Countries**, write the names under **Names**: realms large, towns small, seas in italics. Then **Export** a PNG or JPEG up to 8,192 pixels wide, the whole map or what is in view.', shot: 'drawn-map', alt: 'A finished drawn map in Loremapper with realms, seas, towns and roads' },
+];
+---
+
+<Guide
+  lang="en"
+  page="tutDrawn"
+  title="How to Draw a Fantasy Map Online, Step by Step (Free) | Loremapper"
+  description="Draw a fantasy map in the browser with a picture at each step: paint the land and forests, raise mountains with a brush, lead rivers, place towns and names, export. No drawing skill needed. Free."
+  h1="How to draw a fantasy map by hand"
+  crumb="Draw a map"
+  task="How to draw a fantasy map in Loremapper"
+  minutes={15}
+  published="2026-12-23"
+  modified="2026-12-23"
+  steps={steps}
+  tone="f-amber"
+  cut={[['ship-1', 0.72], ['dragon-1', 1], ['conifer-2', 0.72]]}
+  next={[['drawn', 'Everything a drawn map can do'], ['guide', 'Seven steps to a world people believe'], ['tutTown', 'Build a town and walk it'], ['tutFog', 'Hide it from the players']]}
+>
+  <p slot="lead">
+    You need no talent for this, only an opinion. The brush draws the shores, the woods and the mountains; you say where. Drawn maps are in alpha, and all of it is free.
+  </p>
+  <Act
+    h2="Leave some paper bare"
+    tone="f-moss"
+    lay="right"
+    img={SCREEN['drawn-own']}
+    alt="A real map of the Mediterranean and the same sea traced as a drawn map with ships and lettering in Loremapper"
+    caption="A traced sea: few names, two ships, and it breathes."
+  >
+    <p>Old maps are beautiful for what they leave out. Three strong names on a coast say more than thirty. An empty plain is a question, and a reader will answer it.</p>
+    <p>
+      Nothing is lost while you try: every stroke can be undone. If you want heights and climate that hold together, begin instead with
+      <a href={routeIn('tutContinent', 'en')}>a generated continent</a> and trace it.
+    </p>
+  </Act>
+  <Act h2="Good to know" tone="f-night">
+    <p>A drawn map is a file of its own.</p>
+    <Terms
+      slot="more"
+      items={[
+        ['It has no heights', 'A drawn map is a picture: what you painted is what is there. It does not turn into a world map, but a world map can be traced.'],
+        ['It has secrets', 'Fog of war, secret things and a separate picture for the players work here as well.'],
+        ['It lives in your browser', 'Export the project file (.loredraw) to keep a backup or to go on from another device.'],
+        ['Touch works', 'On a tablet the whole editor is there; paint with a finger, move the sheet with two fingers.'],
+      ]}
+    />
+  </Act>
+</Guide>

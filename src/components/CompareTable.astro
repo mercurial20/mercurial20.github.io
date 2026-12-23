@@ -24,8 +24,8 @@ const keys = Object.keys(ROW_NAMES) as RowKey[];
         keys.map((k) => (
           <tr>
             <th scope="row">{ROW_NAMES[k][lang]}</th>
-            <td>{LOREMAPPER[lang][k]}</td>
-            {tools.map((t) => <td>{t.rows[lang][k]}</td>)}
+            <td data-tool="Loremapper">{LOREMAPPER[lang][k]}</td>
+            {tools.map((t) => <td data-tool={t.name}>{t.rows[lang][k]}</td>)}
           </tr>
         ))
       }

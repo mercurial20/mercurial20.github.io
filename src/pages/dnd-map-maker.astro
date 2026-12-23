@@ -1,8 +1,10 @@
 ---
-import { Image } from 'astro:assets';
+import Act from '../components/Act.astro';
+import Steps from '../components/Steps.astro';
+import Terms from '../components/Terms.astro';
 import Article from '../layouts/Article.astro';
-import { IMG } from '../images';
-import { ROUTES, routeIn } from '../i18n';
+import { routeIn } from '../i18n';
+import { ART, FOGGED, SCREEN } from '../images';
 ---
 
 <Article
@@ -12,67 +14,95 @@ import { ROUTES, routeIn } from '../i18n';
   description="Make world and region maps for D&D, Pathfinder or any tabletop RPG for free: generate a continent, build towns with streets, hide secrets and unexplored lands, and export a map for the players."
   h1="A free map maker for D&D campaigns"
   crumb="For D&D"
+  tone="f-night"
+  cut={[['battle-1', 0.62], ['dragon-1', 1.05], ['cave-1', 0.7]]}
+  art={FOGGED['en-master']}
+  alt="The game master's map in Loremapper with everything on it: realms, towns, a dragon's lair and a ruin"
+  caption="What you know. The players get another map."
+  next={[['tutFog', 'Make a map for the players, step by step'], ['tutTown', 'Build the town they will walk'], ['guide', 'Seven steps to a world people believe'], ['generator', 'The world generator']]}
 >
-  <p class="lead">
-    Loremapper is a free map maker for game masters. Generate the continent your campaign happens on, add kingdoms, cities, roads and dungeons,
-    hide what the party has not explored under fog of war, and hand your players a map that shows only what their characters know.
-  </p>
-  <figure>
-    <Image class="shot" src={IMG.fog} alt="A fantasy map in Loremapper with fog of war covering unexplored regions" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" />
-    <figcaption>Fog of war: the GM sees through it, the exported player map does not.</figcaption>
-  </figure>
+  <Fragment slot="lead">
+    <p>
+      Loremapper is a free map maker for game masters. Generate the continent your campaign happens on, add kingdoms, cities, roads and dungeons, hide what the party has not
+      explored under fog of war, and hand your players a map that shows only what their characters know.
+    </p>
+  </Fragment>
 
-  <h2>What game masters use</h2>
-  <table class="facts">
-    <tbody>
-      <tr><th>Fog of war</th><td>Paint fog over unexplored lands and reveal it as the party travels. A see-through preview keeps it out of your way while you edit.</td></tr>
-      <tr><th>Player map</th><td>Export one picture for yourself with everything on it, and one for the players without fogged areas and secrets.</td></tr>
-      <tr><th>Secrets</th><td>Mark a realm, road, river, symbol or name as secret. You still see it; the players’ map leaves it out. A secret can also be covered with fog in one click.</td></tr>
-      <tr><th>Towns and villages</th><td>Build a town with its streets, market, walls and harbour, or a village, castle, monastery or fort, and change it house by house. In alpha.</td></tr>
-      <tr><th>Kingdoms and borders</th><td>Draw realms with coloured, dashed or solid borders, named on the map.</td></tr>
-      <tr><th>Symbols</th><td>57 illustrated icons of castles, cities and monsters, or your own tokens and artwork in PNG, WebP or SVG.</td></tr>
-      <tr><th>Distances</th><td>The map has a real scale: the measure tool tells how far it is to the next town, so travel times in your story add up.</td></tr>
-      <tr><th>Names</th><td>Town, river and region names in groups you style together; small names hide when zoomed out.</td></tr>
-      <tr><th>Print and screen</th><td>PNG images up to 12,288 px wide for printing, a virtual tabletop or a campaign wiki.</td></tr>
-    </tbody>
-  </table>
+  <Act
+    h2="They will ask what is under the fog"
+    tone="f-rust"
+    img={FOGGED['en-seen']}
+    tall
+    alt="The players' map of the same land in Loremapper: fog over the unexplored half, and the dragon's lair is not there"
+    caption="The players’ picture. No fog can be wiped off it, and nothing says there is a dragon."
+  >
+    <p>
+      Paint fog over unexplored lands and wipe it away as the party travels. Mark a realm, a road, a river, a lair or a name as secret: you still see it, and the players’ map leaves it
+      out even where there is no fog. Then export twice, once for yourself and once for them.
+    </p>
+    <Terms
+      slot="more"
+      items={[
+        ['Fog of war', 'A brush that hides and a brush that reveals. A see-through preview keeps the fog out of your way while you edit.'],
+        ['Secrets', 'Anything on the map can be one. A secret can also be covered with fog in one click.'],
+        ['Towns and villages', 'With streets, market, walls and harbour, or a castle, a monastery, a fort, changed house by house. In alpha.'],
+        ['Kingdoms and borders', 'Realms with coloured, dashed or solid borders, named on the map.'],
+        ['Symbols', '57 illustrated icons of castles, cities and monsters, or your own tokens and artwork in PNG, WebP or SVG.'],
+        ['Distances', 'The map has a real scale: the measure tool tells how far it is to the next town, so travel times in your story add up.'],
+        ['Names', 'Town, river and region names in groups you style together; small names hide when zoomed out.'],
+        ['Print and screen', 'PNG images up to 12,288 px wide for printing, a virtual tabletop or a campaign wiki.'],
+      ]}
+    />
+  </Act>
 
-  <h2>Making a campaign map, step by step</h2>
-  <ol class="steps">
-    <li>Create a flat map the size of your setting — a 500 km kingdom or a 3,000 km continent — and generate the land, or raise it by hand.</li>
-    <li>Draw the realms the story needs and name them. Place the capital and the towns, and build the ones the party will walk through.</li>
-    <li>Connect them with roads; measure the distances so travel times feel right.</li>
-    <li>Cover everything the party has not seen with fog of war, and mark hidden lairs and roads as secret.</li>
-    <li>Export two pictures: one for the master, one for the players. Reveal more as the campaign goes on.</li>
-  </ol>
+  <Act h2="A campaign map before Friday" tone="f-paper">
+    <Steps
+      steps={[
+        'Create a flat map the size of your setting, a 500 km kingdom or a 3,000 km continent, and generate the land, or raise it by hand.',
+        'Draw the realms the story needs and name them. Place the capital and the towns, and build the ones the party will walk through.',
+        'Connect them with roads; measure the distances so travel times feel right.',
+        'Cover everything the party has not seen with fog of war, and mark hidden lairs and roads as secret.',
+        'Export two pictures: one for the master, one for the players. Reveal more as the campaign goes on.',
+      ]}
+    />
+  </Act>
 
-  <figure>
-    <Image class="shot" src={IMG.territory} alt="Kingdom borders and names drawn on a fantasy map in Loremapper" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" />
-    <figcaption>Realms with their borders and names.</figcaption>
-  </figure>
+  <Act
+    h2="The tavern has a street in front of it"
+    tone="f-amber"
+    lay="left"
+    img={ART.square}
+    alt="The market square of a generated city in Loremapper in 3D at the golden hour, with a church and timber houses"
+    caption="Show them this when they ask what the town looks like."
+    focus="75% 60%"
+  >
+    <p>
+      Build the town they are about to enter, press <b>3D</b> and walk its street at the golden hour. Put the picture on the screen and say nothing for a moment. See
+      <a href={routeIn('cities', 'en')}>how cities are made</a>.
+    </p>
+  </Act>
 
-  <figure>
-    <Image class="shot" src={IMG.secrets} alt="Two pictures of one map from Loremapper: the master sees a secret realm, the players see fog in its place" width={960} widths={[640, 960]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
-    <figcaption>Left: the master’s map with a secret realm. Right: the players’ map.</figcaption>
-  </figure>
+  <Act
+    h2="Battlefields on the same map"
+    tone="f-moss"
+    img={SCREEN.camps}
+    alt="The camps of two armies generated in Loremapper: rows of tents, a red pavilion in one and a blue one in the other"
+    caption="Two armies, some 600 metres apart."
+  >
+    <p>
+      Mark a battle site on the world map and it gets finely detailed ground of its own, down to about a metre a cell. Shape hills and hollows, generate the camps of two armies with a
+      field between them, or let the fight break out in the streets of a town you built. Zoom in and export the view as a picture up to 12,288 pixels wide for your table. This part is in alpha.
+    </p>
+  </Act>
 
-  <h2>Battlefields on the same map</h2>
-  <p>
-    Mark a battle site on the world map and it gets finely detailed ground of its own, down to about a metre a cell. Shape hills and hollows, generate the
-    camps of two armies with a field between them, or let the fight break out in the streets of a town you built. Zoom in and export the view as a picture
-    up to 12,288 pixels wide for your table. This part is in alpha. See
-    <a href={routeIn('cities', 'en')}>how cities and battlefields are made</a>.
-  </p>
-
-  <h2>What it is not for</h2>
-  <p>
-    There is no square or hex grid, there are no tokens, and buildings have no interiors. For a dungeon or a tavern brawl take a battle map tool, and put
-    the grid over an exported picture in your virtual tabletop.
-  </p>
-
-  <h2>Free, and your maps stay yours</h2>
-  <p>
-    There is no account and no subscription. Maps are saved in your browser, and a project file keeps a full backup you can move to another device.
-    New to map making? Read <a href={routeIn('guide', 'en')}>how to make a fantasy map</a>, or learn about the <a href={routeIn('generator', 'en')}>world generator</a>.
-  </p>
+  <Act h2="What it is not for" tone="f-night">
+    <p>
+      There is no square or hex grid, there are no tokens, and buildings have no interiors. For a dungeon or a tavern brawl take a battle map tool, and put the grid over an exported picture in
+      your virtual tabletop.
+    </p>
+    <p>
+      There is no account and no subscription either. Maps are saved in your browser, and a project file keeps a full backup you can move to another device. New to map making? Read
+      <a href={routeIn('guide', 'en')}>how to make a fantasy map</a>, or learn about the <a href={routeIn('generator', 'en')}>world generator</a>.
+    </p>
+  </Act>
 </Article>

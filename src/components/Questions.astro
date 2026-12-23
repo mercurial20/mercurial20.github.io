@@ -4,11 +4,13 @@ interface Props {
 }
 ---
 
-{
-  Astro.props.faq.map(([q, a]) => (
-    <details>
-      <summary>{q}</summary>
-      <p>{a}</p>
-    </details>
-  ))
-}
+<div class="asks">
+  {
+    Astro.props.faq.map(([q, a]) => (
+      <details>
+        <summary>{q}</summary>
+        <p>{a}</p>
+      </details>
+    ))
+  }
+</div>

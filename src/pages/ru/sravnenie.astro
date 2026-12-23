@@ -1,9 +1,13 @@
 ---
 import Article from '../../layouts/Article.astro';
+import Act from '../../components/Act.astro';
 import CompareTable from '../../components/CompareTable.astro';
 import Fairness from '../../components/Fairness.astro';
+import Points from '../../components/Points.astro';
+import Questions from '../../components/Questions.astro';
 import { TOOLS } from '../../compare';
 import { EDITOR, routeIn } from '../../i18n';
+import { faqSchema } from '../../schema';
 
 const faq: [string, string][] = [
   ['Какой бесплатный редактор фэнтези-карт лучше?', 'Зависит от карты. Loremapper и Azgaar\'s Fantasy Map Generator — бесплатные, с открытым кодом; у Inkarnate бесплатный план с ограничениями и платные планы. Loremapper делает упор на правдоподобный рельеф, города и поля битв на одной карте, Azgaar — на целые миры с культурами и государствами, Inkarnate — на рисованные карты с большой библиотекой элементов.'],
@@ -19,7 +23,7 @@ const schema = [
     name: 'Сравнение редакторов фэнтези-карт',
     itemListElement: [{ name: 'Loremapper', url: EDITOR }, ...TOOLS.map((t) => ({ name: t.name, url: t.site }))].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: x.url })),
   },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  faqSchema(faq),
 ];
 ---
 
@@ -31,38 +35,47 @@ const schema = [
   h1="Сравнение редакторов фэнтези-карт"
   crumb="Сравнение"
   schema={schema}
+  tone="f-moss"
+  small
+  next={[['facts', 'Loremapper: все факты'], ['generator', 'Генератор миров'], ['cities', 'Генератор городов'], ['guides', 'Руководства']]}
 >
-  <p class="lead">Единственного лучшего редактора фэнтези-карт нет: каждый популярный инструмент хорош в своём. Вот для чего каждый, чтобы вы выбрали подходящий — или совместили несколько.</p>
-  <CompareTable lang="ru" tools={TOOLS} />
-
-  <h2>Коротко</h2>
-  <ul>
-    <li><b>Loremapper</b> — сгенерировать правдоподобную землю и приблизиться к её городам и полям битв на той же карте или нарисовать карту кистью; есть карты высот, секреты и туман войны, всё бесплатно.</li>
-    <li><b>Inkarnate</b> — нарисовать иллюстрированную карту вручную, с большой библиотекой элементов, в браузере.</li>
-    <li><b>Azgaar's Fantasy Map Generator</b> — сгенерировать целый мир с народами и политикой и настроить каждый слой.</li>
-    <li><b>Wonderdraft</b> — нарисовать иллюстрированную карту на компьютере кистями, символами и темами.</li>
-  </ul>
-
-  <h2>Как выбрать</h2>
-  <ul>
-    <li>Нужны <b>мир, его города и поля битв на одной карте</b>, правдоподобная география, карты высот для движков — попробуйте Loremapper.</li>
-    <li>Нужен <b>богато иллюстрированный вид</b> и готовая библиотека рисунков — посмотрите Inkarnate или Wonderdraft.</li>
-    <li>Нужен <b>целый мир с культурами и государствами</b> — посмотрите Azgaar's Fantasy Map Generator.</li>
-  </ul>
-  <p>Многие совмещают: форму суши задают в одном инструменте, а финальный вид рисуют в другом, используя выгруженную картинку как основу.</p>
-
-  <h2>Вопросы</h2>
-  {
-    faq.map(([q, a]) => (
-      <details>
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
-    ))
-  }
-  <p>
-    Нужен только город? Вот <a href={routeIn('vsWatabou', 'ru')}>сравнение с генератором городов Watabou</a>. Подробные сравнения с остальными
-    инструментами — <a href="/alternatives/">на английском</a>.
+  <p slot="lead">
+    Единственного лучшего редактора фэнтези-карт нет: каждый популярный инструмент хорош в своём. Вот для чего каждый, чтобы вы выбрали подходящий — или совместили несколько.
   </p>
+
+  <Act h2="Коротко" tone="f-paper">
+    <Points
+      items={[
+        '<b>Loremapper</b> — сгенерировать правдоподобную землю и приблизиться к её городам и полям битв на той же карте или нарисовать карту кистью; есть карты высот, секреты и туман войны, всё бесплатно.',
+        '<b>Inkarnate</b> — нарисовать иллюстрированную карту вручную, с большой библиотекой элементов, в браузере.',
+        "<b>Azgaar's Fantasy Map Generator</b> — сгенерировать целый мир с народами и политикой и настроить каждый слой.",
+        '<b>Wonderdraft</b> — нарисовать иллюстрированную карту на компьютере кистями, символами и темами.',
+      ]}
+    />
+  </Act>
+
+  <section class="field f-night tight">
+    <h2 class="sr">Рядом</h2>
+    <CompareTable lang="ru" tools={TOOLS} />
+  </section>
+
+  <Act h2="Как выбрать" tone="f-amber">
+    <Points
+      items={[
+        'Нужны <b>мир, его города и поля битв на одной карте</b>, правдоподобная география, карты высот для движков — попробуйте Loremapper.',
+        'Нужен <b>богато иллюстрированный вид</b> и готовая библиотека рисунков — посмотрите Inkarnate или Wonderdraft.',
+        "Нужен <b>целый мир с культурами и государствами</b> — посмотрите Azgaar's Fantasy Map Generator.",
+        `Нужен только город — вот <a href="${routeIn('vsWatabou', 'ru')}">сравнение с генератором городов Watabou</a>.`,
+      ]}
+    />
+    <p style="margin-top: 26px">
+      Многие совмещают: форму суши задают в одном инструменте, а финальный вид рисуют в другом, используя выгруженную картинку как основу. Подробные сравнения с остальными инструментами есть
+      <a href="/alternatives/">на английском</a>.
+    </p>
+  </Act>
+
+  <Act h2="Вопросы" tone="f-rust">
+    <Questions faq={faq} />
+  </Act>
   <Fairness lang="ru" />
 </Article>

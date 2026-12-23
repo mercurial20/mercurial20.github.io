@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import { inline } from '../changelog';
+import type { Lang } from '../i18n';
+import { UI_SHOT } from '../images';
+import type { ImageMetadata } from 'astro';
+
+/** A guide's steps as stops on a road: a number, what to do, and the editor's window at that moment. */
+export interface Step {
+  name: string;
+  /** (**bold** marks what is written on a button) */
+  text: string;
+  /** The picture's name without its language, or a picture. */
+  shot?: string | ImageMetadata;
+  alt?: string;
+}
+interface Props {
+  lang: Lang;
+  steps: Step[];
+  tone?: string;
+}
+const { lang, steps, tone = 'f-paper' } = Astro.props;
+const T = lang === 'en' ? { whole: 'The picture in full size' } : { whole: 'Картинка целиком' };
+const shot = (s: Step) => {
+  if (!s.shot) return null;
+  const img = typeof s.shot === 'string' ? UI_SHOT[`${lang}-${s.shot}`] : s.shot;
+  if (!img) throw new Error(`No picture ${lang}-${s.shot}`);
+  return img;
+};
+/** (the windows were taken at twice their size: a small one is not blown up) */
+const room = (img: ImageMetadata) => (img.width < 1500 ? `max-width:${Math.round(img.width / 1.7)}px` : undefined);
+---
+
+<section class:list={['field', tone, 'route']}>
+  <ol>
+    {
+      steps.map((s, i) => {
+        const img = shot(s);
+        const tall = img && img.height > img.width * 1.2;
+        return (
+          <li id={`step-${i + 1}`} class:list={{ tall, bare: !img }}>
+            <span class="n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div class="what">
+              <h2>{s.name}</h2>
+              <p set:html={inline(s.text)} />
+            </div>
+            {img && (
+              <figure style={room(img)}>
+                <a href={img.src} target="_blank" aria-label={`${T.whole}: ${s.name}`}>
+                  <Image src={img} alt={s.alt ?? s.name} width={Math.min(1800, img.width)} widths={[640, 1100, Math.min(1800, img.width)].filter((w, k, a) => a.indexOf(w) === k)} sizes={tall ? '360px' : '(max-width: 860px) 100vw, 60vw'} loading={i === 0 ? 'eager' : 'lazy'} />
+                </a>
+              </figure>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<style>
+  .route {
+    padding-block: clamp(50px, 6vw, 100px) clamp(60px, 7vw, 120px);
+  }
+  ol {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(64px, 6.6vw, 118px) minmax(0, 0.72fr) minmax(0, 1.5fr);
+    column-gap: clamp(20px, 2.6vw, 48px);
+    padding-bottom: clamp(56px, 7.5vw, 130px);
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  /* the road from one stop to the next */
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(clamp(64px, 6.6vw, 118px) / 2 - 3px);
+    top: calc(clamp(64px, 6.6vw, 118px) + 12px);
+    bottom: 12px;
+    width: 6px;
+    background: repeating-linear-gradient(var(--mark) 0 20px, transparent 20px 35px);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 6.6vw, 118px);
+    height: clamp(64px, 6.6vw, 118px);
+    border-radius: 50%;
+    background: var(--mark);
+    color: var(--bg);
+    font: 900 clamp(2rem, 3.6vw, 4rem) / 1 var(--display);
+    font-feature-settings: 'lnum';
+  }
+  .what {
+    position: sticky;
+    top: 40px;
+    align-self: start;
+    padding-top: clamp(6px, 1vw, 18px);
+  }
+  h2 {
+    margin-bottom: 0.55em;
+    font-size: clamp(1.8rem, 2.9vw, 3.1rem);
+    line-height: 1;
+  }
+  .what p {
+    margin: 0;
+  }
+  .what :global(b) {
+    color: var(--head);
+    font-weight: 800;
+  }
+  figure a {
+    display: block;
+  }
+  figure :global(img) {
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+    box-shadow: 0 22px 60px rgba(42, 27, 13, 0.32);
+  }
+  .tall figure :global(img) {
+    width: min(100%, 340px);
+  }
+  .bare .what {
+    grid-column: 2 / -1;
+    max-width: 44em;
+  }
+  @media (max-width: 860px) {
+    li {
+      grid-template-columns: 52px minmax(0, 1fr);
+      column-gap: 16px;
+      padding-bottom: 54px;
+    }
+    li:not(:last-child)::before {
+      left: 24px;
+      top: 62px;
+      width: 4px;
+    }
+    .n {
+      width: 52px;
+      height: 52px;
+      font-size: 1.7rem;
+    }
+    .what {
+      position: static;
+      padding-top: 6px;
+    }
+    .bare .what {
+      grid-column: 2;
+    }
+    /* (a window of the editor needs all the width there is) */
+    figure {
+      position: relative;
+      grid-column: 1 / -1;
+      margin: 20px calc(var(--side) * -1 + 6px) 0;
+    }
+  }
+</style>

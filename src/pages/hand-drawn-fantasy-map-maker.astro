@@ -1,9 +1,11 @@
 ---
-import Article from '../layouts/Article.astro';
+import Act from '../components/Act.astro';
 import Questions from '../components/Questions.astro';
-import Shot from '../components/Shot.astro';
+import Steps from '../components/Steps.astro';
+import Terms from '../components/Terms.astro';
+import Article from '../layouts/Article.astro';
 import { EDITOR, routeIn } from '../i18n';
-import { IMG } from '../images';
+import { ART, SCREEN, WORLD } from '../images';
 import { faqSchema } from '../schema';
 
 const faq: [string, string][] = [
@@ -23,54 +25,99 @@ const faq: [string, string][] = [
   h1="Hand-drawn fantasy map maker"
   crumb="Hand-drawn maps"
   schema={[faqSchema(faq)]}
+  tone="f-paper"
+  cut={[['ship-1', 0.72], ['kraken-1', 0.95], ['lighthouse-1', 0.8]]}
+  art={WORLD.islands}
+  alt="A hand-drawn map generated in Loremapper: a sunlit land with a white mountain range, woods, roads, ports and the names of seas"
+  caption="A southern land, one of ten kinds of drawn worlds."
+  next={[['tutDrawn', 'Draw a map, step by step'], ['guide', 'Seven steps to a world people believe'], ['generator', 'Worlds with real heights'], ['vsInkarnate', 'Loremapper and Inkarnate']]}
 >
-  <p class="lead">
-    Paint a fantasy map the way old atlases look: coasts and forests laid with a brush, mountains, ships and monsters set as drawings, rivers and borders
-    as lines. Loremapper does it in the browser, for free, and the same map goes down to the streets of its towns.
-  </p>
-  <Shot first img={IMG.drawn} alt="A hand-drawn fantasy map in Loremapper at three scales: an island kingdom, the Selenrock Mountains and the streets of a harbour town" caption="One drawn map near and far: the island, its mountains, a town by the sea." />
+  <Fragment slot="lead">
+    <p>
+      Paint a fantasy map the way old atlases look: coasts and forests laid with a brush, mountains, ships and monsters set as drawings, rivers and borders as lines. Loremapper
+      does it in the browser, for free, and the same map goes down to the streets of its towns.
+    </p>
+  </Fragment>
 
-  <h2>What you paint with</h2>
-  <table class="facts">
-    <tbody>
-      <tr><th>Land and water</th><td>A brush lays both. Coasts can be beaches or cliffs.</td></tr>
-      <tr><th>Biomes</th><td>Some thirty, each wood with its own trees, from steppe and jungle to lava, giant mushrooms and crystals. You can make your own.</td></tr>
-      <tr><th>Drawings</th><td>About 400: mountains, trees, ships, castles, ruins, monsters, street furniture. Add your own pictures.</td></tr>
-      <tr><th>Lines</th><td>Rivers that lead to the sea, roads that find bridges and gates, borders and sea routes.</td></tr>
-      <tr><th>Settlements</th><td>Laid out as a plan you see first, then changed house by house.</td></tr>
-      <tr><th>For the table</th><td>Secrets, fog of war and a separate picture for the players.</td></tr>
-    </tbody>
-  </table>
+  <Act
+    h2="A drawer full of paper things"
+    tone="f-rust"
+    img={ART['en-range']}
+    alt="An island on a drawn map in Loremapper, its mountain range painted with one stroke of the brush and forest at its feet"
+    caption="Run the brush along the land, and mountains stand up under it."
+  >
+    <p>You need not draw a single peak. Lead the brush, and a range rises along it, each mountain a little unlike its neighbour. The same goes for forests, reeds and dunes.</p>
+    <Terms
+      slot="more"
+      items={[
+        ['Land and water', 'A brush lays both. Coasts can be beaches or cliffs.'],
+        ['Biomes', 'Some thirty, each wood with its own trees, from steppe and jungle to lava, giant mushrooms and crystals. You can make your own.'],
+        ['Drawings', 'About 400: mountains, trees, ships, castles, ruins, monsters, street furniture. Add your own pictures.'],
+        ['Lines', 'Rivers that lead to the sea, roads that find bridges and gates, borders and sea routes.'],
+        ['Settlements', 'Laid out as a plan you see first, then changed house by house.'],
+        ['For the table', 'Secrets, fog of war and a separate picture for the players.'],
+      ]}
+    />
+  </Act>
 
-  <h2>Close up, nothing is blurred</h2>
-  <p>
-    A picture enlarged turns to mush. A drawn map here is drawn again for each scale: from afar a town is a mark, then a shape of its own, then streets,
-    houses, gardens and fields seen from the side.
-  </p>
-  <Shot img={IMG.drawnStreets} alt="The market square of a desert harbour town on a drawn map in Loremapper, with flat-roofed houses and domes" caption="A desert town on a drawn map, close up." />
+  <Act
+    h2="Close up, nothing is blurred"
+    tone="f-night"
+    lay="left"
+    img={SCREEN['drawn-streets']}
+    alt="The market square of a desert harbour town on a drawn map in Loremapper, with flat-roofed houses and domes"
+    caption="A desert town on a drawn map, close up."
+  >
+    <p>
+      A picture enlarged turns to mush. A drawn map here is drawn again for each scale: from afar a town is a mark, then a shape of its own, then streets, houses, gardens and fields
+      seen from the side.
+    </p>
+  </Act>
 
-  <h2>Or start from a generated world</h2>
-  <p>
-    Ten kinds of drawn worlds can be generated: one like the Earth, southern seas, volcanoes, ice, desert, jungle, mushrooms, crystals, a world after the
-    end, and a patchwork of them all. Choose a size from a single valley to a whole planet, and go on painting from there.
-  </p>
-  <Shot img={IMG.drawnWorlds} alt="Five kinds of drawn fantasy worlds generated in Loremapper: volcanoes, mushrooms, ice, crystals and jungle" />
+  <Act
+    h2="Start from a world on fire"
+    tone="f-amber"
+    img={WORLD.volcanoes}
+    alt="A drawn world of volcanoes generated in Loremapper: black rock, rivers of lava and smoking cones"
+    caption="A world of volcanoes."
+  >
+    <p>
+      Or from ice, or crystals. Ten kinds of drawn worlds can be generated: one like the Earth, southern seas, volcanoes, ice, desert, jungle, mushrooms, crystals, a world after the end,
+      and a patchwork of them all. Choose a size from a single valley to a whole planet, and go on painting from there.
+    </p>
+  </Act>
 
-  <h2>How to draw a fantasy map</h2>
-  <ol class="steps">
-    <li><a href={EDITOR}>Open the editor</a> and choose <b>New map → Drawn map</b>.</li>
-    <li>Take <b>A clean sheet</b>, or <b>Generate a map</b> and change it.</li>
-    <li>Paint the land, then the forests and deserts on it. Set the mountains, then lead rivers from them to the sea.</li>
-    <li>Place towns and join them with roads. Draw borders and write the names.</li>
-    <li>Export a PNG or JPEG, the whole map or what is in view.</li>
-  </ol>
-  <Shot img={IMG.drawnOwn} alt="On the left a map of the Mediterranean in Loremapper, on the right the same sea traced as a hand-drawn map with ships and lettering" caption="A map of the real Mediterranean, and the same sea traced by hand." />
+  <Act h2="How to draw a fantasy map" tone="f-paper">
+    <Steps
+      steps={[
+        `<a href="${EDITOR}">Open the editor</a> and choose <b>New map → Drawn map</b>.`,
+        'Take <b>A clean sheet</b>, or <b>Generate a map</b> and change it.',
+        'Paint the land, then the forests and deserts on it. Set the mountains, then lead rivers from them to the sea.',
+        'Place towns and join them with roads. Draw borders and write the names.',
+        'Export a PNG or JPEG, the whole map or what is in view.',
+      ]}
+    />
+    <p style="margin-top: 26px">
+      <a class="more" href={routeIn('tutDrawn', 'en')}>The same with a picture at every step</a>
+    </p>
+  </Act>
 
-  <h2>Questions</h2>
-  <Questions faq={faq} />
+  <Act
+    h2="Lay a sheet over the real sea"
+    tone="f-sea"
+    lay="right"
+    img={SCREEN['drawn-own']}
+    alt="On the left a map of the Mediterranean in Loremapper, on the right the same sea traced as a hand-drawn map with ships and lettering"
+    caption="The real Mediterranean, and the same sea traced by hand."
+  >
+    <p>
+      Any map can lie under your sheet: a sketch from a notebook, a world you generated, <a href={routeIn('real', 'en')}>a region of the real Earth</a>. Trace its shores, and the rest is
+      your ink.
+    </p>
+  </Act>
 
-  <p>
-    See also: <a href={routeIn('guide', 'en')}>how to make a fantasy map</a> · <a href={routeIn('cities', 'en')}>the city generator</a> ·
-    <a href={routeIn('vsInkarnate', 'en')}>Loremapper and Inkarnate</a> · <a href={routeIn('facts', 'en')}>all facts</a>
-  </p>
+  <Act h2="Questions" tone="f-night">
+    <Questions faq={faq} />
+    <p style="margin-top: 26px"><a class="more" href={routeIn('facts', 'en')}>All the facts, with numbers</a></p>
+  </Act>
 </Article>

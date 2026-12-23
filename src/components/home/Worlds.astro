@@ -1,0 +1,152 @@
+---
+import { routeIn, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pic = import.meta.glob<string>('../../assets/worlds/*.webp', { query: '?url', import: 'default', eager: true });
+const url = (id: string) => pic[`../../assets/worlds/${id}.webp`];
+const T =
+  lang === 'en'
+    ? {
+        h2: 'One shore, ten worlds',
+        lead: 'The second kind of map has no heights at all. You paint it: land and forest with a brush, mountains, ships and monsters as drawings. Or have it drawn for you and change what you like.',
+        more: 'Draw a map by hand',
+        group: 'What the world is like',
+        alt: 'A drawn map of a coast; the same coast in ten kinds of worlds',
+        list: { earth: 'Like the Earth', islands: 'Southern seas', volcanoes: 'World of volcanoes', frozen: 'Frozen world', desert: 'Desert planet', jungle: 'Green hell', mushrooms: 'World of mushrooms', crystal: 'Crystal world', ashes: 'After the end', patchwork: 'Patchwork world' },
+      }
+    : {
+        h2: 'Один берег, десять миров',
+        lead: 'У второго вида карт вообще нет высот. Вы её рисуете: сушу и леса кистью, а горы, корабли и чудовищ готовыми рисунками. Или пусть её нарисуют за вас, а вы поправите.',
+        more: 'Нарисовать карту самому',
+        group: 'Каким будет мир',
+        alt: 'Рисованная карта побережья; один и тот же берег в десяти видах миров',
+        list: { earth: 'Как Земля', islands: 'Южные моря', volcanoes: 'Мир вулканов', frozen: 'Ледяной мир', desert: 'Пустынная планета', jungle: 'Зелёный ад', mushrooms: 'Мир грибов', crystal: 'Кристальный мир', ashes: 'После конца света', patchwork: 'Лоскутный мир' },
+      };
+const ids = Object.keys(T.list) as (keyof typeof T.list)[];
+---
+
+<section class="f-moss worlds" id="worlds">
+  <div class="field tight f-moss">
+    <div class="say">
+      <h2>{T.h2}</h2>
+      <div>
+        <p class="lead">{T.lead}</p>
+        <p><a class="more" href={routeIn('drawn', lang)}>{T.more}</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="view">
+    <img src={url('earth')} alt={T.alt} width="1800" height="1125" loading="lazy" decoding="async" />
+  </div>
+  <div class="names" role="group" aria-label={T.group}>
+    {ids.map((id, i) => <button type="button" data-src={url(id)} aria-pressed={i === 0 ? 'true' : 'false'}>{T.list[id]}</button>)}
+  </div>
+</section>
+
+<style>
+  .worlds {
+    background: var(--moss);
+  }
+  .view {
+    position: relative;
+    height: min(84svh, 62vw);
+    min-height: 380px;
+    overflow: hidden;
+    cursor: pointer;
+    background: #4c6b73;
+  }
+  .view :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  .view :global(img.new) {
+    animation: spread 1.1s var(--ease) both;
+  }
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 1.1em;
+    padding: 26px var(--side) clamp(70px, 8vw, 120px);
+    font: 800 clamp(1.25rem, 1.95vw, 2.1rem) / 1.4 var(--display);
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+  button:hover {
+    color: #fff;
+  }
+  button[aria-pressed='true'] {
+    color: var(--amber-2);
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  const el = document.getElementById('worlds')!;
+  const view = el.querySelector<HTMLElement>('.view')!;
+  const buttons = [...el.querySelectorAll<HTMLButtonElement>('.names button')];
+  const alt = view.querySelector('img')!.alt;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let now = 0, busy = 0, turn = 0;
+  const show = async (i: number, x = 50, y = 50) => {
+    if (i === now) return;
+    now = i;
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    const mine = ++busy;
+    const im = new Image();
+    im.src = buttons[i].dataset.src!;
+    im.alt = alt;
+    await im.decode().catch(() => {});
+    if (mine !== busy) return;
+    im.style.setProperty('--x', x + '%');
+    im.style.setProperty('--y', y + '%');
+    if (!calm) im.className = 'new';
+    view.append(im);
+    const old = [...view.querySelectorAll('img')].slice(0, -1);
+    const clear = () => old.forEach((o) => o.remove());
+    if (calm) clear();
+    else im.addEventListener('animationend', clear, { once: true });
+    // (the next one is fetched ahead, so that a click is answered at once)
+    new Image().src = buttons[(i + 1) % buttons.length].dataset.src!;
+  };
+  const stop = () => {
+    clearInterval(turn);
+    turn = -1;
+  };
+  buttons.forEach((b, i) =>
+    b.addEventListener('click', () => {
+      stop();
+      show(i, 50, 100);
+    }),
+  );
+  // a press on the map: the next world spreads from under it
+  view.addEventListener('click', (e) => {
+    stop();
+    const b = view.getBoundingClientRect();
+    show((now + 1) % buttons.length, ((e.clientX - b.left) / b.width) * 100, ((e.clientY - b.top) / b.height) * 100);
+  });
+  new IntersectionObserver(
+    ([e]) => {
+      if (turn < 0) return;
+      clearInterval(turn);
+      turn = 0;
+      if (e.isIntersecting && !calm) turn = window.setInterval(() => show((now + 1) % buttons.length, 20 + Math.random() * 60, 20 + Math.random() * 60), 3600);
+    },
+    { threshold: 0.4 },
+  ).observe(view);
+</script>

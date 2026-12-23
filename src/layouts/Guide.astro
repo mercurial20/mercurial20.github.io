@@ -1,0 +1,51 @@
+---
+import Article from './Article.astro';
+import Route, { type Step } from '../components/Route.astro';
+import { howTo } from '../howto';
+import { routeIn, type Lang, type PageId } from '../i18n';
+import type { CUT } from '../images';
+
+/** A guide: its opening, its steps as stops on a road (Route), and what else is good to know (the default slot, in Acts). */
+interface Props {
+  lang: Lang;
+  page: PageId;
+  title: string;
+  description: string;
+  h1: string;
+  crumb: string;
+  /** The task's name for search engines. */
+  task: string;
+  minutes: number;
+  published: string;
+  modified: string;
+  steps: Step[];
+  tone?: string;
+  cut?: [name: keyof typeof CUT, tall: number][];
+  next?: [page: PageId, name: string][];
+}
+const { lang, page, title, description, h1, crumb, task, minutes, published, modified, steps, tone = 'f-sea', cut, next } = Astro.props;
+const T = lang === 'en' ? { guides: 'Guides', time: `About ${minutes} minutes · ${steps.length} steps · free, no account` } : { guides: 'Руководства', time: `Около ${minutes} минут · шагов: ${steps.length} · бесплатно, без регистрации` };
+---
+
+<Article
+  lang={lang}
+  page={page}
+  title={title}
+  description={description}
+  h1={h1}
+  crumb={crumb}
+  parent={{ page: 'guides', name: T.guides }}
+  article={{ published, modified }}
+  schema={[howTo({ name: task, description, url: routeIn(page, lang), steps, minutes, lang })]}
+  tone={tone}
+  small
+  cut={cut}
+  next={next}
+>
+  <Fragment slot="lead">
+    <slot name="lead" />
+    <p class="stamp">{T.time}</p>
+  </Fragment>
+  <Route lang={lang} steps={steps} />
+  <slot />
+</Article>

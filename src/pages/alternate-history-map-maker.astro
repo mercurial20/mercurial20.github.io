@@ -1,9 +1,11 @@
 ---
-import Article from '../layouts/Article.astro';
+import Act from '../components/Act.astro';
 import Questions from '../components/Questions.astro';
-import Shot from '../components/Shot.astro';
+import Steps from '../components/Steps.astro';
+import Terms from '../components/Terms.astro';
+import Article from '../layouts/Article.astro';
 import { EDITOR, routeIn } from '../i18n';
-import { IMG } from '../images';
+import { ART, EARTH, SCREEN } from '../images';
 import { faqSchema } from '../schema';
 
 const faq: [string, string][] = [
@@ -13,7 +15,6 @@ const faq: [string, string][] = [
   ['Can I use it for a game at home or a novel?', 'Yes. Export a picture up to 12,288 pixels wide, with a separate one for your players if you keep secrets on the map.'],
   ['Is it free?', 'Yes. Loremapper is free and open source, with no account.'],
 ];
-const regions = ['Europe', 'the Mediterranean', 'the Caucasus', 'the Levant', 'Central Asia', 'Russia and the CIS', 'India and the Himalaya', 'East Asia', 'Southeast Asia', 'Australia and Oceania', 'Africa', 'North America', 'Central America and the Caribbean', 'South America'];
 ---
 
 <Article
@@ -24,49 +25,96 @@ const regions = ['Europe', 'the Mediterranean', 'the Caucasus', 'the Levant', 'C
   h1="Alternate history map maker"
   crumb="Alternate history maps"
   schema={[faqSchema(faq)]}
+  tone="f-sea"
+  cut={[['longship-1', 0.72], ['galley-1', 0.85], ['junk-1', 0.8]]}
+  art={ART.europe}
+  alt="Europe in Loremapper with real relief and seas, and no borders or cities"
+  caption="Europe with nobody in it. Your move."
+  focus="50% 48%"
+  next={[['tutTown', 'Build a town on a real river'], ['cities', 'The city generator'], ['drawn', 'Trace the Earth by hand'], ['generator', 'Generate an invented world']]}
 >
-  <p class="lead">
-    What if the empire never fell, or the sea rose by fifty metres? Start from the real Earth, with its true mountains, seas and rivers, and write the rest
-    yourself. Loremapper gives you the land without borders, cities or roads, free and in your browser.
-  </p>
-  <Shot first img={IMG.realMediterranean} alt="A map of the Mediterranean in Loremapper with real relief, rivers and named summits, and no borders or cities" caption="The Mediterranean: real relief and rivers, and no history yet." />
+  <Fragment slot="lead">
+    <p>
+      What if the empire never fell, or the sea rose by fifty metres? Start from the real Earth, with its true mountains, seas and rivers, and write the rest yourself. Loremapper gives
+      you the land without borders, cities or roads, free and in your browser.
+    </p>
+  </Fragment>
 
-  <h2>Fourteen regions of the Earth</h2>
-  <p>{regions.slice(0, -1).join(', ').replace(/^./, (c) => c.toUpperCase())} and {regions.at(-1)}.</p>
-  <table class="facts">
-    <tbody>
-      <tr><th>Heights</th><td>In metres, as they are. The great summits stand in their places with their names.</td></tr>
-      <tr><th>Water</th><td>Seas, lakes and the great rivers, named.</td></tr>
-      <tr><th>Nature</th><td>Forests, steppes and deserts laid by the climate there.</td></tr>
-      <tr><th>Size</th><td>From the Caucasus, 1,200 km across, to North America, 9,600 km across.</td></tr>
-      <tr><th>Left out</th><td>Borders, cities and roads.</td></tr>
-    </tbody>
-  </table>
-  <Shot img={IMG.realElbrus} alt="Mount Elbrus and the Greater Caucasus range in Loremapper, with snow on the summits and forested valleys" caption="Elbrus and the Greater Caucasus." />
+  <Act h2="Fourteen regions, no history yet" tone="f-paper">
+    <p>
+      Europe, the Mediterranean, the Caucasus, the Levant, Central Asia, Russia and the CIS, India and the Himalaya, East Asia, Southeast Asia, Australia and Oceania, Africa, North America,
+      Central America and the Caribbean, and South America.
+    </p>
+    <Terms
+      slot="more"
+      items={[
+        ['Heights', 'In metres, as they are. The great summits stand in their places with their names.'],
+        ['Water', 'Seas, lakes and the great rivers, named.'],
+        ['Nature', 'Forests, steppes and deserts laid by the climate there.'],
+        ['Size', 'From the Caucasus, 1,200 km across, to North America, 9,600 km across.'],
+        ['Left out', 'Borders, cities and roads.'],
+      ]}
+    />
+  </Act>
 
-  <h2>Then change history</h2>
-  <ul>
-    <li><b>Draw realms.</b> Borders, names, roads and rivers, with neighbours that share a border.</li>
-    <li><b>Build cities.</b> Choose a site on a real river or coast, and a town with streets, walls and fields is laid out on it. Change it house by house.</li>
-    <li><b>Change the land.</b> Flood a valley, join an island to the mainland, turn a desert green.</li>
-    <li><b>Keep secrets.</b> Mark what only you should know, and export a separate map for the players.</li>
-  </ul>
-  <Shot img={IMG.realTown} alt="An invented walled town on both banks of a river in the Caucasus region of Loremapper, with fields and villages around it" caption="An invented town on a river of the real Caucasus. The generator laid it out on both banks." />
+  <Act
+    h2="Raise the sea by 120 metres"
+    tone="f-night"
+    img={EARTH.drowned}
+    alt="Europe in Loremapper with the sea raised by 120 metres: the northern plain is under water and the highlands are islands"
+    caption="The same Europe with the sea 120 metres higher."
+    focus="50% 45%"
+  >
+    <p>
+      Every height is real, so a flood is a number. Lift the sea level, and it takes the plains first and leaves the highlands as islands, as it would. Lower it, and Britain walks to the
+      mainland. Or work by hand: dig a strait, join an island to the shore, turn a desert green.
+    </p>
+  </Act>
 
-  <h2>How to make an alternate history map</h2>
-  <ol class="steps">
-    <li><a href={EDITOR}>Open the editor</a> and choose <b>New map → Real world</b>.</li>
-    <li>Pick a region. It is downloaded once, 5 to 9 MB, and saved in your browser.</li>
-    <li>Decide where history turned, and change the land if it did.</li>
-    <li>Draw the realms, set their capitals and join them with roads.</li>
-    <li>Zoom in to build the cities that matter, then export the map.</li>
-  </ol>
+  <Act
+    h2="Found the city they never built"
+    tone="f-moss"
+    lay="right"
+    img={SCREEN['real-town']}
+    alt="An invented walled town on both banks of a river in the Caucasus region of Loremapper, with fields and villages around it"
+    caption="An invented town on a river of the real Caucasus. The generator laid it out on both banks."
+  >
+    <p>
+      <b>Draw realms.</b> Borders, names, roads and rivers, with neighbours that share a border.
+    </p>
+    <p>
+      <b>Build cities.</b> Choose a site on a real river or coast, and a town with streets, walls and fields is laid out on it. Change it house by house.
+    </p>
+    <p>
+      <b>Keep secrets.</b> Mark what only you should know, and export a separate map for the players.
+    </p>
+  </Act>
 
-  <h2>Questions</h2>
-  <Questions faq={faq} />
+  <Act h2="How to make an alternate history map" tone="f-amber">
+    <Steps
+      steps={[
+        `<a href="${EDITOR}">Open the editor</a> and choose <b>New map → Real world</b>.`,
+        'Pick a region. It is downloaded once, 5 to 9 MB, and saved in your browser.',
+        'Decide where history turned, and change the land if it did.',
+        'Draw the realms, set their capitals and join them with roads.',
+        'Zoom in to build the cities that matter, then export the map.',
+      ]}
+    />
+  </Act>
 
-  <p>
-    See also: <a href={routeIn('cities', 'en')}>the city generator</a> · <a href={routeIn('drawn', 'en')}>hand-drawn maps</a> ·
-    <a href={routeIn('generator', 'en')}>generating an invented world</a> · <a href={routeIn('facts', 'en')}>all facts</a>
-  </p>
+  <Act
+    h2="Elbrus is where it was"
+    tone="f-rust"
+    lay="left"
+    img={SCREEN['real-elbrus']}
+    alt="Mount Elbrus and the Greater Caucasus range in Loremapper, with snow on the summits and forested valleys"
+    caption="Elbrus and the Greater Caucasus."
+  >
+    <p>Zoom in on any range and look for the passes: they are the real ones. An army that crosses the Caucasus in your book will cross it where one could.</p>
+  </Act>
+
+  <Act h2="Questions" tone="f-paper">
+    <Questions faq={faq} />
+    <p style="margin-top: 26px"><a class="more" href={routeIn('facts', 'en')}>All the facts, with numbers</a></p>
+  </Act>
 </Article>

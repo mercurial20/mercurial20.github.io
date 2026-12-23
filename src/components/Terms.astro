@@ -1,0 +1,43 @@
+---
+/** What a thing has or does: a name and a few words on each, in two columns under rules. */
+interface Props {
+  items: [name: string, text: string][];
+}
+---
+
+<dl>
+  {
+    Astro.props.items.map(([name, text]) => (
+      <div>
+        <dt>{name}</dt>
+        <dd set:html={text} />
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 clamp(28px, 5vw, 96px);
+    margin: clamp(36px, 5vw, 80px) 0 0;
+  }
+  div {
+    padding: 20px 0 24px;
+    border-top: 2px solid var(--rule);
+  }
+  dt {
+    color: var(--head);
+    font: 800 clamp(1.35rem, 1.9vw, 1.95rem) / 1.1 var(--display);
+    font-feature-settings: 'lnum';
+  }
+  dd {
+    margin: 6px 0 0;
+  }
+  @media (max-width: 860px) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

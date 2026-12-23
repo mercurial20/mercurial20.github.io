@@ -17,40 +17,96 @@ const changelog = `${GITHUB}/blob/main/CHANGELOG.md`;
   h1="Loremapper releases"
   crumb="Releases"
   schema={[appSchema('en')]}
+  tone="f-amber"
+  small
+  cut={[['longship-1', 0.7], ['ship-1', 0.95]]}
+  next={[['facts', 'What it can do today'], ['guides', 'Guides'], ['compare', 'Compare with other map makers']]}
 >
-  <p class="lead">
+  <p slot="lead">
     What changed in each version. The editor always opens in the latest one, <b>{LATEST.version}</b> of {dateIn(LATEST.date, 'en')}. For what it can do today, see the
     <a href={routeIn('facts', 'en')}>facts</a>.
   </p>
-  {
-    RELEASES.map((r, i) => {
-      const full = i < IN_FULL;
-      return (
-        <section class="release" id={`v${r.version}`}>
-          <h2>{r.version}</h2>
-          <p class="stamp">
-            <time datetime={r.date}>{dateIn(r.date, 'en')}</time>
-          </p>
-          {r.groups.map((g) => {
-            const shown = full ? g.changes : g.changes.filter((c) => c.title);
-            return shown.length ? (
-              <>
-                <h3>{g.name}</h3>
-                <ul>
-                  {shown.map((c) => (
-                    <li>
-                      {c.title && <b set:html={inline(full ? c.title : headline(c))} />} {full && <Fragment set:html={inline(c.text)} />}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null;
-          })}
-        </section>
-      );
-    })
-  }
-  <p>
-    Every change in full is in the <a href={changelog}>changelog on GitHub</a>. Or <a href={EDITOR}>open the editor</a>.
-  </p>
+  <div class="field f-night tight log">
+    {
+      RELEASES.map((r, i) => {
+        const full = i < IN_FULL;
+        return (
+          <section class="release" id={`v${r.version}`}>
+            <div>
+              <h2>{r.version}</h2>
+              <p class="stamp">
+                <time datetime={r.date}>{dateIn(r.date, 'en')}</time>
+              </p>
+            </div>
+            <div>
+              {r.groups.map((g) => {
+                const shown = full ? g.changes : g.changes.filter((c) => c.title);
+                return shown.length ? (
+                  <>
+                    <h3>{g.name}</h3>
+                    <ul>
+                      {shown.map((c) => (
+                        <li>
+                          {c.title && <b set:html={inline(full ? c.title : headline(c))} />} {full && <Fragment set:html={inline(c.text)} />}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null;
+              })}
+            </div>
+          </section>
+        );
+      })
+    }
+    <p>
+      Every change in full is in the <a href={changelog}>changelog on GitHub</a>. Or <a href={EDITOR}>open the editor</a>.
+    </p>
+  </div>
 </Article>
+
+<style>
+  .release {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: 8px clamp(24px, 5vw, 96px);
+    padding: clamp(28px, 3.4vw, 54px) 0;
+    border-top: 2px solid var(--rule);
+  }
+  .release:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  h2 {
+    font-size: clamp(2rem, 3.4vw, 3.6rem);
+    font-feature-settings: 'lnum';
+    overflow-wrap: anywhere;
+  }
+  .stamp {
+    margin: 8px 0 0;
+  }
+  h3 {
+    margin: 26px 0 8px;
+    color: var(--mark);
+    font-size: 1.25rem;
+  }
+  h3:first-child {
+    margin-top: 6px;
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  li {
+    margin-bottom: 0.55em;
+    max-width: 74ch;
+  }
+  li :global(b) {
+    color: var(--head);
+  }
+  @media (max-width: 860px) {
+    .release {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

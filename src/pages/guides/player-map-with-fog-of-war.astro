@@ -1,64 +1,58 @@
 ---
-import { Image } from 'astro:assets';
-import Article from '../../layouts/Article.astro';
-import { IMG } from '../../images';
-import { howTo } from '../../howto';
-import { EDITOR, routeIn } from '../../i18n';
+import Act from '../../components/Act.astro';
+import Terms from '../../components/Terms.astro';
+import Guide from '../../layouts/Guide.astro';
+import { routeIn } from '../../i18n';
+import { FOGGED } from '../../images';
 
 const steps = [
-  { name: 'Open your campaign map', text: 'Open the editor with the map of your setting, or generate one. Place the towns, roads and places the story needs first: fog hides them from the players, not from you.' },
-  { name: 'Choose the Fog of war tool', text: 'Press X, or pick Fog of war in the toolbar. The brush has two modes: Hide paints fog over land, Reveal clears it.' },
-  { name: 'Cover the whole map', text: 'Press Cover entire map to hide everything at once, then switch the brush to Reveal.' },
-  { name: 'Reveal what the party knows', text: 'Paint with Reveal over the places the characters have seen. Opacity sets how dense the fog is: at 50% the players see the land through a haze. Hold Shift or Alt to switch between hiding and revealing while you paint.' },
-  { name: 'Mark what is secret', text: 'Select a realm, road, river, symbol or name and press Keep secret. You go on seeing it, and the players\' map leaves it out even where there is no fog. Cover with fog hides the land under it too.' },
-  { name: 'Check what the players will see', text: 'The top bar switches between See through fog (for you, while editing) and Player view (the map as the players will see it).' },
-  { name: 'Export the player map', text: 'Open Export → Map image, set The map is for to The players, choose the area and width, and press Export PNG. The dialog tells how many secret things are left out. Export once more for The master (all of it) for yourself.' },
-  { name: 'Reveal more after each session', text: 'As the party travels, reveal more with the brush and export a new player map. The map is saved in your browser; a project file (Export → Editable project) keeps a full backup.' },
+  { name: 'Open your campaign map', text: 'Open the map of your setting, or generate one. Put on it everything the story needs first: the towns, the roads, the lair. Fog hides them from the players, not from you.', shot: 'world', alt: 'A campaign map in the Loremapper editor with three realms, towns and a dragon in the mountains' },
+  { name: 'Take the fog brush', text: 'Press **X**, or open **Display** and choose **Fog of war**. The brush has two sides: **Hide** lays fog over land, **Reveal** wipes it away.', shot: 'fog-tool', alt: 'The Fog of war panel in Loremapper with Hide and Reveal, the size of the brush and the buttons to cover the map' },
+  { name: 'Cover everything, then wipe', text: 'Press **Cover entire map** and switch to **Reveal**. Now lead the brush along the road the party has walked. **Opacity** sets how dense the fog is: at 50% the players see the land through a haze. Hold Shift or Alt to switch sides while you paint. You still see through it all.', shot: 'fog-reveal', alt: 'A strip of land wiped clear of fog in the Loremapper editor, the rest still visible to the master through a haze' },
+  { name: 'Mark what is secret', text: 'A dragon in a place they have already crossed? Select it and press **Keep secret**. You go on seeing it, and the players’ map leaves it out even where there is no fog. It works for a realm, a road, a river, a symbol or a name. **Cover with fog** hides the land under it too.', shot: 'secret-mark', alt: 'The Wyrm’s Lair selected in Loremapper and listed among the secret things of the map' },
+  { name: 'Look with their eyes', text: 'Turn on **Player view**, and the map is what the players will get. Go over it once: this is the moment to notice that a road leads nowhere and gives you away.', shot: 'fog-players', alt: 'Player view in Loremapper: thick fog with a cleared patch, and no dragon in it' },
+  { name: 'Export the player map', text: 'Open **Export → Map image** and set **The map is for** to **The players**. Choose the area and the width, and press **Export PNG**. The dialog tells how many secret things are left out. Then export once more for **The master**.', shot: 'export-players', alt: 'The Export dialog in Loremapper set to the players, with three secret things left out' },
+  { name: 'Wipe a little more after each session', text: 'As the party travels, reveal more and export a new picture. The map is saved in your browser; a project file (**Export → Editable project**) keeps a full backup.' },
 ];
-const title = 'How to Make a D&D Player Map with Fog of War and Secrets | Loremapper';
-const description = 'Step by step: hide unexplored lands under fog of war, reveal what the party has seen, mark secrets, and export a player-safe map image for D&D, Pathfinder or any tabletop RPG — free, in the browser.';
 ---
 
-<Article
+<Guide
   lang="en"
   page="tutFog"
-  title={title}
-  description={description}
+  title="How to Make a D&D Player Map with Fog of War and Secrets | Loremapper"
+  description="Step by step: hide unexplored lands under fog of war, reveal what the party has seen, mark secrets, and export a player-safe map image for D&D, Pathfinder or any tabletop RPG — free, in the browser."
   h1="How to make a player map with fog of war"
   crumb="Player map with fog of war"
-  parent={{ page: 'guides', name: 'Guides' }}
-  article={{ published: '2026-11-06', modified: '2026-12-17' }}
-  schema={[howTo({ name: 'How to make a player map with fog of war in Loremapper', description, url: routeIn('tutFog', 'en'), steps, minutes: 10, lang: 'en' })]}
+  task="How to make a player map with fog of war in Loremapper"
+  minutes={10}
+  published="2026-11-06"
+  modified="2026-12-23"
+  steps={steps}
+  tone="f-night"
+  cut={[['watch-1', 0.95], ['cave-1', 0.7], ['dragon-1', 1.05]]}
+  next={[['dnd', 'Loremapper for D&D campaigns'], ['tutTown', 'Build the town they will enter'], ['tutContinent', 'Generate a continent to play on'], ['facts', 'All the facts']]}
 >
-  <p class="lead">
-    A player map shows only what the characters know. In Loremapper you paint fog of war over the rest, keep seeing through it yourself, and export a
-    version for the table, a virtual tabletop or a campaign wiki.
+  <p slot="lead">
+    A player map shows only what the characters know. You paint fog of war over the rest, keep seeing through it yourself, and export a version for the table, a virtual tabletop or a
+    campaign wiki.
   </p>
-  <figure>
-    <Image class="shot" src={IMG.fog} alt="A fantasy map in Loremapper: the game master's view through the fog, and the player view with unexplored land hidden" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" />
-    <figcaption>Left: you see through the fog. Right: what the players get.</figcaption>
-  </figure>
-
-  <h2>Steps</h2>
-  <ol class="steps">
-    {steps.map((s, i) => (
-      <li id={`step-${i + 1}`}>
-        <b>{s.name}.</b> {s.text}
-      </li>
-    ))}
-  </ol>
-
-  <h2>Good to know</h2>
-  <ul>
-    <li>Fog and secrets change only the picture you export for the players; the map itself keeps everything.</li>
-    <li>Drawn maps have fog, secrets and a players’ picture as well.</li>
-    <li>Exports go up to 12,288 px wide — enough to print or zoom in on a virtual tabletop.</li>
-    <li>Distances are real: the Measure tool (U) tells how far the next town is.</li>
-  </ul>
-
-  <h2>Next</h2>
-  <p>
-    See <a href={routeIn('dnd', 'en')}>Loremapper for D&amp;D campaigns</a>, <a href={routeIn('tutContinent', 'en')}>generate a continent</a> to play on, or
-    <a href={EDITOR}>open the editor</a>.
-  </p>
-</Article>
+  <Act
+    h2="What they get"
+    tone="f-rust"
+    img={FOGGED['en-seen']}
+    tall
+    alt="The finished map for the players from Loremapper: half of the land under fog, and nothing in it tells of the dragon"
+    caption="The exported picture. The secrets are not hidden in it: they were never put there."
+  >
+    <p>The fog is part of the picture, so nobody can peel it off, and the secret things are not in the file at all.</p>
+    <Terms
+      slot="more"
+      items={[
+        ['The map keeps everything', 'Fog and secrets change only the picture for the players.'],
+        ['Drawn maps too', 'They have fog, secrets and a players’ picture as well.'],
+        ['Large enough to print', 'Exports go up to 12,288 px wide, enough to print or to zoom in on a virtual tabletop.'],
+        ['Distances are real', 'The Measure tool (U) tells how far the next town is.'],
+      ]}
+    />
+  </Act>
+</Guide>

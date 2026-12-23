@@ -1,30 +1,16 @@
-// Screenshots of the editor; Astro serves them as sized webp.
-import camps from './assets/screens/camps.jpg';
-import city from './assets/screens/city.jpg';
-import citySquare from './assets/screens/city-square.jpg';
-import cityStreet from './assets/screens/city-street.jpg';
-import cityZoom from './assets/screens/city-zoom.jpg';
-import drawn from './assets/screens/drawn.jpg';
-import drawnOwn from './assets/screens/drawn-own.jpg';
-import drawnStreets from './assets/screens/drawn-streets.jpg';
-import drawnWorlds from './assets/screens/drawn-worlds.jpg';
-import elevation from './assets/screens/elevation.jpg';
-import exportShot from './assets/screens/export.jpg';
-import fog from './assets/screens/fog.jpg';
-import generate from './assets/screens/generate.jpg';
-import hero from './assets/screens/hero.jpg';
-import assets from './assets/screens/custom-assets.jpg';
-import peopled from './assets/screens/peopled.jpg';
-import peoples from './assets/screens/peoples.jpg';
-import real from './assets/screens/real.jpg';
-import realElbrus from './assets/screens/real-elbrus.jpg';
-import realMediterranean from './assets/screens/real-mediterranean.jpg';
-import realTown from './assets/screens/real-town.jpg';
-import sculpting from './assets/screens/sculpting.gif';
-import secrets from './assets/screens/secrets.jpg';
-import styles from './assets/screens/styles.jpg';
-import territory from './assets/screens/territory.jpg';
-import village from './assets/screens/village.jpg';
-import world from './assets/screens/world.jpg';
+import type { ImageMetadata } from 'astro';
 
-export const IMG = { camps, city, citySquare, cityStreet, cityZoom, drawn, drawnOwn, drawnStreets, drawnWorlds, elevation, exportShot, fog, generate, hero, assets, peopled, peoples, real, realElbrus, realMediterranean, realTown, sculpting, secrets, styles, territory, village, world };
+const byName = (files: Record<string, ImageMetadata>): Record<string, ImageMetadata> => Object.fromEntries(Object.entries(files).map(([path, img]) => [path.match(/([^/]+)\.\w+$/)![1], img]));
+
+/** The editor's drawings cut out of paper. */
+export const CUT = byName(import.meta.glob<ImageMetadata>('./assets/cut/*.webp', { import: 'default', eager: true }));
+/** The editor's window and dialogs, by language and step: `en-town-plan`. */
+export const UI_SHOT = byName(import.meta.glob<ImageMetadata>('./assets/ui/*.webp', { import: 'default', eager: true }));
+/** Large pictures of maps made in the editor. */
+export const ART = byName(import.meta.glob<ImageMetadata>('./assets/town/*.jpg', { import: 'default', eager: true }));
+export const WORLD = byName(import.meta.glob<ImageMetadata>('./assets/worlds/*.webp', { import: 'default', eager: true }));
+export const PEOPLE = byName(import.meta.glob<ImageMetadata>('./assets/peoples/*.webp', { import: 'default', eager: true }));
+export const STYLE = byName(import.meta.glob<ImageMetadata>('./assets/styles/*.webp', { import: 'default', eager: true }));
+export const FOGGED = byName(import.meta.glob<ImageMetadata>('./assets/fog/*-*.webp', { import: 'default', eager: true }));
+export const SCREEN = byName(import.meta.glob<ImageMetadata>('./assets/screens/*.jpg', { import: 'default', eager: true }));
+export const EARTH = byName(import.meta.glob<ImageMetadata>('./assets/earth/{europe,drowned}.webp', { import: 'default', eager: true }));

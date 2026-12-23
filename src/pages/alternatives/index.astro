@@ -1,9 +1,13 @@
 ---
 import Article from '../../layouts/Article.astro';
+import Act from '../../components/Act.astro';
 import CompareTable from '../../components/CompareTable.astro';
 import Fairness from '../../components/Fairness.astro';
+import Points from '../../components/Points.astro';
+import Questions from '../../components/Questions.astro';
 import { TOOLS } from '../../compare';
-import { EDITOR, routeIn, SITE } from '../../i18n';
+import { EDITOR, routeIn } from '../../i18n';
+import { faqSchema } from '../../schema';
 
 const pages = [
   { id: 'vsWatabou', name: 'Watabou’s City Generator', text: 'A city on your world map, changed house by house, or a city plan on its own in seconds.' },
@@ -13,6 +17,12 @@ const pages = [
 ] as const;
 const title = 'Fantasy Map Makers Compared: Loremapper, Inkarnate, Azgaar, Wonderdraft';
 const description = "A friendly side-by-side of popular fantasy map makers — Inkarnate, Azgaar's Fantasy Map Generator, Wonderdraft and Loremapper — what each is for, where it runs, what it costs, and how to choose.";
+const faq: [string, string][] = [
+  ['What is the best free fantasy map maker?', "It depends on the map you want. Loremapper and Azgaar's Fantasy Map Generator are free and open source; Inkarnate has a free plan with limits and paid plans. Loremapper focuses on realistic terrain, with towns and battlefields on the same map, Azgaar's on whole worlds with cultures and states, Inkarnate on hand-painted maps with a large art library."],
+  ['Which fantasy map maker generates realistic terrain?', 'Loremapper generates terrain with real elevation in metres: mountain ranges in belts, rivers that run downhill to the sea, and climate and wind that place forests and deserts, at true scale, on a flat map or a whole planet.'],
+  ['Which one makes world, city and battle maps?', 'Loremapper puts them on one map: it generates towns with streets and battlefields on the world map itself, so you can zoom from a continent into them (alpha; no combat grid or interiors). Inkarnate makes world, city and battle maps, interiors included, painted by hand.'],
+  ['Which tools work in the browser without installing?', "Inkarnate, Azgaar's Fantasy Map Generator and Loremapper run in the browser. Wonderdraft is a desktop app."],
+];
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -20,54 +30,37 @@ const schema = [
     name: 'Fantasy map makers compared',
     itemListElement: [{ name: 'Loremapper', url: EDITOR }, ...TOOLS.map((t) => ({ name: t.name, url: t.site }))].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: x.url })),
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      ['What is the best free fantasy map maker?', "It depends on the map you want. Loremapper and Azgaar's Fantasy Map Generator are free and open source; Inkarnate has a free plan with limits and paid plans. Loremapper focuses on realistic terrain, with towns and battlefields on the same map, Azgaar's on whole worlds with cultures and states, Inkarnate on hand-painted maps with a large art library."],
-      ['Which fantasy map maker generates realistic terrain?', 'Loremapper generates terrain with real elevation in metres: mountain ranges in belts, rivers that run downhill to the sea, and climate and wind that place forests and deserts, at true scale, on a flat map or a whole planet.'],
-      ['Which one makes world, city and battle maps?', 'Loremapper puts them on one map: it generates towns with streets and battlefields on the world map itself, so you can zoom from a continent into them (alpha; no combat grid or interiors). Inkarnate makes world, city and battle maps, interiors included, painted by hand.'],
-      ['Which tools work in the browser without installing?', "Inkarnate, Azgaar's Fantasy Map Generator and Loremapper run in the browser. Wonderdraft is a desktop app."],
-    ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-  },
+  faqSchema(faq),
 ];
 ---
 
-<Article lang="en" page="compare" title={title} description={description} h1="Fantasy map makers compared" crumb="Compare" schema={schema}>
-  <p class="lead">
-    There is no single best fantasy map maker: each popular tool is good at something different. Here is what each is for, so you can pick the one that
-    fits your map — or combine them.
+<Article lang="en" page="compare" title={title} description={description} h1="Fantasy map makers compared" crumb="Compare" schema={schema} tone="f-moss" small next={[['facts', 'Loremapper: all the facts'], ['generator', 'The world generator'], ['cities', 'The city generator'], ['guides', 'Guides']]}>
+  <p slot="lead">
+    There is no single best fantasy map maker: each popular tool is good at something different. Here is what each is for, so you can pick the one that fits your map — or combine them.
   </p>
-  <CompareTable lang="en" tools={TOOLS} />
 
-  <h2>In short</h2>
-  <ul>
-    <li><b>Loremapper</b> — generate believable land and zoom into its towns and battlefields on the same map, or paint a map by hand; heightmaps, secrets and fog of war included, all free.</li>
-    <li><b>Inkarnate</b> — paint an illustrated map by hand, with a large library of art, in the browser.</li>
-    <li><b>Azgaar's Fantasy Map Generator</b> — generate a whole world with its peoples and politics, and customise every layer.</li>
-    <li><b>Wonderdraft</b> — draw an illustrated map on your computer with brushes, symbols and themes.</li>
-  </ul>
+  <Act h2="In short" tone="f-paper">
+    <Points
+      items={[
+        '<b>Loremapper</b> — generate believable land and zoom into its towns and battlefields on the same map, or paint a map by hand; heightmaps, secrets and fog of war included, all free.',
+        '<b>Inkarnate</b> — paint an illustrated map by hand, with a large library of art, in the browser.',
+        "<b>Azgaar's Fantasy Map Generator</b> — generate a whole world with its peoples and politics, and customise every layer.",
+        '<b>Wonderdraft</b> — draw an illustrated map on your computer with brushes, symbols and themes.',
+      ]}
+    />
+  </Act>
 
-  <h2>One by one</h2>
-  <div class="links-grid">
-    {
-      pages.map((p) => (
-        <a class="link-card" href={routeIn(p.id, 'en')}>
-          <h3>Loremapper and {p.name}</h3>
-          <p>{p.text}</p>
-        </a>
-      ))
-    }
-  </div>
+  <section class="field f-night tight">
+    <h2 class="sr">Side by side</h2>
+    <CompareTable lang="en" tools={TOOLS} />
+  </section>
 
-  <h2>Questions</h2>
-  {
-    schema[1].mainEntity.map((q) => (
-      <details>
-        <summary>{q.name}</summary>
-        <p>{q.acceptedAnswer.text}</p>
-      </details>
-    ))
-  }
+  <Act h2="One by one" tone="f-amber">
+    <Points items={pages.map((p) => `<a class="more" href="${routeIn(p.id, 'en')}">Loremapper and ${p.name}</a><br>${p.text}`)} />
+  </Act>
+
+  <Act h2="Questions" tone="f-rust">
+    <Questions faq={faq} />
+  </Act>
   <Fairness lang="en" />
 </Article>

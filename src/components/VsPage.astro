@@ -1,9 +1,13 @@
 ---
 import Article from '../layouts/Article.astro';
+import Act from './Act.astro';
 import CompareTable from './CompareTable.astro';
 import Fairness from './Fairness.astro';
+import Points from './Points.astro';
+import Questions from './Questions.astro';
 import { CHECKED, tool, type Tool } from '../compare';
 import { EDITOR, routeIn, SITE, type Lang, type PageId } from '../i18n';
+import { faqSchema } from '../schema';
 
 interface Props {
   lang?: Lang;
@@ -26,7 +30,7 @@ const { lang = 'en' } = p;
 const en = lang === 'en';
 const t = tool(p.id);
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  faqSchema(p.faq),
   {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -36,44 +40,88 @@ const schema = [
     about: [{ '@type': 'SoftwareApplication', name: 'Loremapper', url: EDITOR, applicationCategory: 'DesignApplication' }, { '@type': 'SoftwareApplication', name: t.name, url: t.site }],
   },
 ];
+const next: [PageId, string][] = en
+  ? [['compare', 'All comparisons'], ['generator', 'The world generator'], ['cities', 'The city generator'], ['drawn', 'Hand-drawn maps']]
+  : [['compare', 'Все сравнения'], ['generator', 'Генератор миров'], ['cities', 'Генератор городов'], ['drawn', 'Рисованные карты']];
 ---
 
-<Article lang={lang} page={p.page} title={p.title} description={p.description} h1={en ? `Loremapper and ${t.name}: how they differ` : `Loremapper и ${t.name}: в чём разница`} crumb={t.name} parent={{ page: 'compare', name: en ? 'Compare' : 'Сравнение' }} schema={schema}>
-  <p class="lead">{p.lead}</p>
-  <CompareTable lang={lang} tools={[t]} />
+<Article
+  lang={lang}
+  page={p.page}
+  title={p.title}
+  description={p.description}
+  h1={en ? `Loremapper and ${t.name}: how they differ` : `Loremapper и ${t.name}: в чём разница`}
+  crumb={t.name}
+  parent={{ page: 'compare', name: en ? 'Compare' : 'Сравнение' }}
+  schema={schema}
+  tone="f-sea"
+  small
+  next={next}
+>
+  <p slot="lead">{p.lead}</p>
 
-  <h2>{en ? 'How Loremapper differs' : 'Чем отличается Loremapper'}</h2>
-  <ul>{p.differs.map((s) => <li>{s}</li>)}</ul>
-
-  <h2>{en ? `What ${t.name} does well` : `В чём силён ${t.name}`}</h2>
-  <ul>{p.strengths.map((s) => <li>{s}</li>)}</ul>
-
-  <h2>{en ? 'Which to choose' : 'Что выбрать'}</h2>
-  <div class="pick">
-    <div>
+  <section class="pick" aria-labelledby="which">
+    <h2 id="which" class="sr">{en ? 'Which to choose' : 'Что выбрать'}</h2>
+    <div class="f-amber">
       <h3>{en ? 'Loremapper may suit you if…' : 'Loremapper подойдёт, если…'}</h3>
       <p>{p.pickUs}</p>
     </div>
-    <div>
+    <div class="f-moss">
       <h3>{en ? `${t.name} may suit you if…` : `${t.name} подойдёт, если…`}</h3>
       <p>{p.pickThem}</p>
     </div>
-  </div>
+  </section>
 
-  <h2>{en ? 'Using both' : 'Вместе'}</h2>
-  <p>{p.together}</p>
-
-  <h2>{en ? 'Questions' : 'Вопросы'}</h2>
-  {
-    p.faq.map(([q, a]) => (
-      <details>
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
-    ))
-  }
-  <p>
-    {en ? 'See also:' : 'Ещё:'} <a href={routeIn('compare', lang)}>{en ? 'all comparisons' : 'все сравнения'}</a> · <a href={routeIn('cities', lang)}>{en ? 'the city generator' : 'генератор городов'}</a> · <a href={EDITOR}>{en ? 'open Loremapper' : 'открыть Loremapper'}</a>
-  </p>
+  <Act h2={en ? 'How Loremapper differs' : 'Чем отличается Loremapper'} tone="f-paper">
+    <Points items={p.differs} />
+  </Act>
+  <Act h2={en ? `What ${t.name} does well` : `В чём силён ${t.name}`} tone="f-rust">
+    <Points items={p.strengths} />
+  </Act>
+  <section class="field f-night tight">
+    <h2 class="sr">{en ? 'Side by side' : 'Рядом'}</h2>
+    <CompareTable lang={lang} tools={[t]} />
+  </section>
+  <Act h2={en ? 'Using both' : 'Вместе'} tone="f-sea">
+    <p>{p.together}</p>
+  </Act>
+  <Act h2={en ? 'Questions' : 'Вопросы'} tone="f-night">
+    <Questions faq={p.faq} />
+  </Act>
   <Fairness lang={lang} />
 </Article>
+
+<style>
+  .pick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pick > div {
+    padding: clamp(48px, 7vw, 116px) clamp(24px, 4.4vw, 84px) clamp(56px, 8vw, 130px) var(--side);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .pick > div:last-child {
+    padding-left: clamp(24px, 4.4vw, 84px);
+    padding-right: var(--side);
+  }
+  h3 {
+    margin: 0 0 0.6em;
+    font: 900 clamp(1.7rem, 2.7vw, 2.9rem) / 1.02 var(--display);
+    letter-spacing: -0.015em;
+  }
+  .pick p {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 1.15em;
+  }
+  @media (max-width: 860px) {
+    .pick {
+      grid-template-columns: 1fr;
+    }
+    .pick > div,
+    .pick > div:last-child {
+      padding: 48px var(--side) 56px;
+    }
+  }
+</style>

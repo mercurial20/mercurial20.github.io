@@ -1,3 +1,4 @@
+import { plain } from './changelog';
 import { SITE } from './i18n';
 
 /** schema.org HowTo for a tutorial: its steps as given on the page. */
@@ -12,6 +13,6 @@ export function howTo(o: { name: string; description: string; url: string; steps
     ...(o.minutes ? { totalTime: `PT${o.minutes}M` } : {}),
     estimatedCost: { '@type': 'MonetaryAmount', currency: 'USD', value: '0' },
     tool: [{ '@type': 'HowToTool', name: 'Loremapper (free, in the browser)' }],
-    step: o.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text, url: `${SITE}${o.url}#step-${i + 1}` })),
+    step: o.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: plain(s.text), url: `${SITE}${o.url}#step-${i + 1}` })),
   };
 }

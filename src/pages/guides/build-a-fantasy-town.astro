@@ -1,0 +1,69 @@
+---
+import Act from '../../components/Act.astro';
+import Guide from '../../layouts/Guide.astro';
+import { routeIn } from '../../i18n';
+import { ART, PEOPLE } from '../../images';
+
+const steps = [
+  { name: 'Find the ground', text: 'Open a world map, generated or your own, and zoom in on a land you like: a bend of a river, a bay, the foot of a pass. Then open **Places** on the left.', shot: 'places', alt: 'The Places panel in Loremapper with a list of settlements beside a zoomed-in map' },
+  { name: 'Lay a frame', text: 'Take **New place** and click the map. The frame is the ground the town and its fields will use; a few kilometres are enough. Drag a corner to resize it.', shot: 'place-frame', alt: 'A square frame laid over a river on a Loremapper map' },
+  { name: 'Name it', text: 'The dialog says how large the place is and how much memory it may take. Give the town its name and press **Create place**.', shot: 'place-new', alt: 'The New place dialog in Loremapper with the name Ashford, 4.8 by 4.8 km' },
+  { name: 'Enter and choose what to build', text: 'Press **Enter**. The bar over the map holds the choices: a village or a city, with fields or without, by a harbour or a bridge, with walls or open, and which people builds it. Each can stay as it is: then the land decides.', shot: 'town-bar', alt: 'The bar of a place in Loremapper with the choices of settlement, size, walls, people and faith' },
+  { name: 'Pick a site', text: 'Press **Generate**, and the best sites light up on the ground with a reason for each. Take one, click a place of your own, or press **Draw its ground** and outline the town yourself.', shot: 'town-site', alt: 'Four numbered sites for a town offered along a river in Loremapper' },
+  { name: 'Look at the plan', text: 'Nothing is built yet. You see the streets, the wall and the bridges on paper. Press **Another plan** as often as you like, and when it is the one, **Build**.', shot: 'town-plan', alt: 'The plan of a town of 1,604 buildings laid over the land in Loremapper before it is built' },
+  { name: 'Read what it became', text: 'The town stands, with its fields, mills and roads, and with a past: the panel tells how it grew, whether from a village or a market, and where the old wall was. Take that story or write a better one.', shot: 'town-built', alt: 'A built town with striped fields around it in Loremapper, and its short history in the side panel' },
+  { name: 'Change it house by house', text: 'Zoom in and click any building. Drag it, turn it, give it another roof, change its kind, or remove it. The **Building** tool adds more than 200 kinds of houses, walls, gates and fences.', shot: 'town-pick', alt: 'A picked house in a town close up in Loremapper, with the panel of its size, roof and kind' },
+  { name: 'Go up over the roofs', text: 'Press **3D** in the bar. Drag to circle, use the wheel to come closer, and choose the hour: morning, day, golden hour or dusk.', shot: 'town-3d', alt: 'The same town in 3D in Loremapper, seen from above the wall and the river' },
+  { name: 'And walk the street', text: 'Press **Walk**. WASD or the arrows carry you along the street; drag to look round. On a phone or a tablet there is a stick on the screen. Press **2D edit** to return to the map, and **Export** to take the view with you.', shot: 'town-walk', alt: 'Walking a street of timber houses with lit windows at the golden hour in Loremapper' },
+];
+---
+
+<Guide
+  lang="en"
+  page="tutTown"
+  title="How to Build a Fantasy Town and Walk Its Streets (Free) | Loremapper"
+  description="Step by step, with a picture at each: choose a site on your world map, generate a medieval town with streets, walls and fields, change it house by house, then walk it in 3D. Free, in the browser."
+  h1="How to build a fantasy town and walk its streets"
+  crumb="Build a town"
+  task="How to build a fantasy town in Loremapper"
+  minutes={15}
+  published="2026-12-23"
+  modified="2026-12-23"
+  steps={steps}
+  tone="f-rust"
+  cut={[['village-1', 0.55], ['town-1', 0.85], ['citadel-1', 0.9]]}
+  next={[['cities', 'Everything the city generator can do'], ['tutFog', 'Hide it from the players'], ['tutContinent', 'Generate a land for it'], ['dnd', 'Maps for D&D']]}
+>
+  <p slot="lead">
+    From an empty river bend to a street with lit windows. You choose the ground and the plan, the generator lays the bricks, and then every house of it is yours. This part of Loremapper
+    is in alpha.
+  </p>
+  <Act
+    h2="Try another people"
+    tone="f-moss"
+    img={PEOPLE.highland}
+    alt="A highland town generated in Loremapper, its houses set in terraces along the slope"
+    caption="The same steps, a highland people."
+  >
+    <p>
+      In the bar choose the people: temperate, desert, highland, warm coast, steppe, northern, Slavic or East Asian. Roofs, yards, streets and houses of prayer all follow. Left to itself, the
+      land chooses.
+    </p>
+  </Act>
+  <Act
+    h2="A whole country at once"
+    tone="f-sea"
+    lay="right"
+    img={ART.wide}
+    alt="A generated city in Loremapper in 3D from high above, its two rings of walls by the water"
+    caption="A great city with two rings of walls."
+  >
+    <p>
+      Under <b>New place</b> switch the frame from <b>A place</b> to <b>A settled land</b> and drag it over a country. Towns, villages, castles and farms are set where people would settle, and
+      roads join them. Then go into the ones the story needs.
+    </p>
+    <p>
+      For a battle, mark the place as a battle site and generate the camps of two armies. More on the <a href={routeIn('cities', 'en')}>city generator</a>.
+    </p>
+  </Act>
+</Guide>

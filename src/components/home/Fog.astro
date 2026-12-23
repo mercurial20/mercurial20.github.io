@@ -1,0 +1,248 @@
+---
+import fog from '../../assets/fog/fog.webp?url';
+import { routeIn, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pics = import.meta.glob<string>('../../assets/fog/*-*.webp', { query: '?url', import: 'default', eager: true });
+const master = pics[`../../assets/fog/${lang}-master.webp`], players = pics[`../../assets/fog/${lang}-players.webp`];
+const T =
+  lang === 'en'
+    ? {
+        h2: ['They see fog.', 'You see a dragon.'],
+        lead: 'Wipe the fog where the party has been. What only you should know, the players’ picture leaves out.',
+        group: 'Whose map',
+        players: 'Players',
+        master: 'Game master',
+        more: 'Maps for D&D',
+        alt: 'The players’ map: towns and mountains under fog of war',
+        altM: 'The same map as the master sees it, with a dragon’s lair, a sea monster and a buried shrine',
+      }
+    : {
+        h2: ['Они видят туман.', 'Вы видите дракона.'],
+        lead: 'Стирайте туман там, где прошёл отряд. То, что знаете только вы, на картинку для игроков не попадёт.',
+        group: 'Чья карта',
+        players: 'Игроки',
+        master: 'Мастер',
+        more: 'Карты для D&D',
+        alt: 'Карта игроков: города и горы под туманом войны',
+        altM: 'Та же карта глазами мастера: логово змея, морское чудовище и погребённый храм',
+      };
+---
+
+<section class="fog f-night" id="fog" data-fog={fog}>
+  <div class="map">
+    <img src={players} alt={T.alt} width="1900" height="1267" loading="lazy" />
+    <img class="master" src={master} alt={T.altM} width="1900" height="1267" loading="lazy" />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="words">
+    <h2>{T.h2.map((line) => <span>{line} </span>)}</h2>
+    <div class="row">
+      <p class="lead">{T.lead} <a href={routeIn('dnd', lang)}>{T.more}</a></p>
+      <div class="who" role="group" aria-label={T.group}>
+        <button type="button" data-who="players" aria-pressed="true">{T.players}</button>
+        <button type="button" data-who="master" aria-pressed="false">{T.master}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fog {
+    position: relative;
+    height: 100svh;
+    min-height: 680px;
+    background: var(--night);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .map {
+    position: absolute;
+    inset: 0;
+  }
+  .map img,
+  .map canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    display: block;
+  }
+  .map img {
+    object-position: 30% 40%;
+  }
+  .master {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .map canvas {
+    touch-action: pan-y;
+    cursor: crosshair;
+    transition: opacity 0.6s;
+  }
+  .fog.as-master .master {
+    opacity: 1;
+  }
+  .fog.as-master canvas {
+    opacity: 0.38;
+  }
+  .words {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 130px var(--side) clamp(96px, 13vh, 124px);
+    background: linear-gradient(transparent, rgba(17, 19, 23, 0.86) 38%, #111317);
+    pointer-events: none;
+  }
+  .words a,
+  .words button {
+    pointer-events: auto;
+  }
+  h2 span {
+    display: block;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 22px 40px;
+    margin-top: 22px;
+  }
+  .lead {
+    max-width: 34em;
+    margin: 0;
+  }
+  .who {
+    display: flex;
+    background: #f4ead2;
+    border-radius: 3px;
+  }
+  .who button {
+    min-height: 56px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: #2a1b0d;
+    font: 800 1.15rem/1 var(--sans);
+    cursor: pointer;
+  }
+  .who button[aria-pressed='true'] {
+    background: #a63d27;
+    color: #fff6e6;
+  }
+  @media (max-width: 860px) {
+    .map img {
+      object-position: 26% 40%;
+    }
+  }
+</style>
+
+<script>
+  const el = document.getElementById('fog')!;
+  const canvas = el.querySelector('canvas')!;
+  const g = canvas.getContext('2d')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pic = new Image();
+  let W = 0, H = 0, ready = false;
+  const K = 0.6;
+
+  const brush = document.createElement('canvas');
+  brush.width = brush.height = 256;
+  {
+    // a soft, uneven edge, as the brush in the editor has
+    const b = brush.getContext('2d')!;
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2, r = i ? 34 + (i % 5) * 5 : 0;
+      const x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r;
+      const s = b.createRadialGradient(x, y, 0, x, y, 78);
+      s.addColorStop(0, 'rgba(0,0,0,.5)');
+      s.addColorStop(1, 'rgba(0,0,0,0)');
+      b.fillStyle = s;
+      b.fillRect(0, 0, 256, 256);
+    }
+  }
+  const cover = () => {
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    canvas.width = Math.round(W * K);
+    canvas.height = Math.round(H * K);
+    if (!ready) return;
+    const k = Math.max(canvas.width / pic.naturalWidth, canvas.height / pic.naturalHeight);
+    g.drawImage(pic, 0, 0, pic.naturalWidth * k, pic.naturalHeight * k);
+  };
+  const wipe = (x: number, y: number, r: number) => {
+    g.globalCompositeOperation = 'destination-out';
+    g.drawImage(brush, (x - r) * K, (y - r) * K, r * 2 * K, r * 2 * K);
+    g.globalCompositeOperation = 'source-over';
+  };
+  const R = () => Math.max(74, Math.min(W, H) * 0.17);
+  let last: [number, number] | null = null;
+  let touched = false;
+  const to = (x: number, y: number) => {
+    const from = last ?? [x, y];
+    const n = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (R() * 0.25)));
+    for (let i = 1; i <= n; i++) wipe(from[0] + ((x - from[0]) * i) / n, from[1] + ((y - from[1]) * i) / n, R());
+    last = [x, y];
+  };
+  const point = (e: PointerEvent): [number, number] => {
+    const b = canvas.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  canvas.addEventListener('pointermove', (e) => {
+    touched = true;
+    to(...point(e));
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    touched = true;
+    last = null;
+    const [x, y] = point(e);
+    for (let i = 0; i < 3; i++) wipe(x, y, R() * 1.4);
+  });
+  canvas.addEventListener('pointerleave', () => (last = null));
+
+  for (const b of el.querySelectorAll<HTMLButtonElement>('.who button'))
+    b.addEventListener('click', () => {
+      el.classList.toggle('as-master', b.dataset.who === 'master');
+      for (const o of el.querySelectorAll('.who button')) o.setAttribute('aria-pressed', String(o === b));
+    });
+
+  /** The way the party has come before the reader takes the brush. */
+  const path = (t: number): [number, number] => [W * (0.1 + 0.72 * t), H * (0.36 - 0.17 * Math.sin(t * 5.2) + 0.05 * Math.sin(t * 13))];
+  const see = new IntersectionObserver(
+    async ([e]) => {
+      if (!e.isIntersecting) return;
+      see.disconnect();
+      pic.src = el.dataset.fog!;
+      await pic.decode().catch(() => {});
+      ready = true;
+      cover();
+      new ResizeObserver(() => (Math.abs(canvas.clientWidth - W) > 2 || Math.abs(canvas.clientHeight - H) > 120) && cover()).observe(canvas);
+    },
+    { rootMargin: '700px 0px' },
+  );
+  see.observe(el);
+  const go = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      go.disconnect();
+      const from = performance.now();
+      const step = (now: number) => {
+        if (touched) return;
+        const t = calm ? 1 : Math.min(1, (now - from) / 3600);
+        if (calm) for (let i = 0; i <= 40; i++) to(...path(i / 40));
+        else to(...path(t));
+        if (t < 1) requestAnimationFrame(step);
+        else last = null;
+      };
+      setTimeout(() => requestAnimationFrame(step), 400);
+    },
+    { threshold: 0.55 },
+  );
+  go.observe(el);
+</script>

@@ -1,17 +1,68 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { EDITOR } from '../i18n';
+import { CUT } from '../images';
 ---
 
-<Base lang="en" page="home" title="Page not found | Loremapper" description="This page does not exist. Open the Loremapper fantasy map editor or go to the home page.">
-  <section class="hero" style="grid-template-columns: 1fr">
-    <div>
-      <h1>Page not found</h1>
-      <p class="lead">This page does not exist (anymore). The map editor is one click away.</p>
-      <div class="cta">
-        <a class="btn primary big" href={EDITOR}>Open the editor</a>
-        <a class="btn big" href="/">Home</a>
+<Base lang="en" page="home" title="Page not found | Loremapper" description="This page does not exist. Open the Loremapper fantasy map editor or go to the home page." tone="f-sea">
+  <section class="open f-sea lost">
+    <h1>You have sailed off the map</h1>
+    <div class="under">
+      <div>
+        <p class="lead">There is no such page, or it has sunk. The nearest harbours:</p>
+        <p class="ways">
+          <a class="btn huge" href="/">Home</a>
+          <a class="more" href={EDITOR}>Open the editor</a>
+          <a class="more" href="/ru/">По-русски</a>
+        </p>
       </div>
+    </div>
+    <div class="deep" aria-hidden="true">
+      <Image src={CUT['ship-1']} alt="" height={300} width={322} loading="eager" />
+      <Image src={CUT['kraken-1']} alt="" height={355} width={476} loading="eager" />
     </div>
   </section>
 </Base>
+
+<style>
+  .lost {
+    min-height: 100svh;
+    overflow: hidden;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 34px;
+    margin: 30px 0 0;
+  }
+  .deep {
+    position: absolute;
+    right: var(--side);
+    bottom: -18px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .deep :global(img) {
+    width: auto;
+    height: clamp(170px, 24vw, 390px);
+  }
+  .deep :global(img:first-child) {
+    height: clamp(100px, 13vw, 210px);
+    margin: 0 -3vw 6vw 0;
+    rotate: -14deg;
+    animation: rock 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes rock {
+    to {
+      rotate: -7deg;
+      translate: 0 -10px;
+    }
+  }
+  @media (max-width: 860px) {
+    .lost {
+      padding-bottom: 260px;
+    }
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import { dateIn, LATEST } from '../../changelog';
+import { EDITOR, GITHUB, routeIn, SUPPORT, UI, type Lang } from '../../i18n';
+import { CUT } from '../../images';
+import Questions from '../Questions.astro';
+
+interface Props {
+  lang: Lang;
+  faq: [string, string][];
+}
+const { lang, faq } = Astro.props;
+const ui = UI[lang];
+const T =
+  lang === 'en'
+    ? {
+        h2: 'Free. That is the whole price list.',
+        lead: 'No paid version, no ads, no account. The code is open under the MIT licence, and it runs in the browser of a computer, a tablet or a phone.',
+        support: 'If you like it, you can',
+        supportLink: 'support it on Ko-fi',
+        supportEnd: 'It unlocks nothing: there is nothing locked.',
+        source: 'Source code',
+        faq: 'People ask',
+        facts: 'All the facts: features, limits, formats',
+        version: 'Latest version',
+        end: 'Your world is waiting for its author',
+        endOf: 'is waiting for its author',
+        endLead: 'The generator only makes the first draft. The rest is up to you.',
+      }
+    : {
+        h2: 'Бесплатно. Это весь прайс-лист.',
+        lead: 'Нет платной версии, рекламы и регистрации. Код открыт под лицензией MIT, а работает всё в браузере компьютера, планшета или телефона.',
+        support: 'Если понравится, можно',
+        supportLink: 'поддержать проект на Ko-fi',
+        supportEnd: 'Это ничего не открывает: закрытого здесь нет.',
+        source: 'Исходный код',
+        faq: 'Нас спрашивают',
+        facts: 'Все факты: возможности, ограничения, форматы',
+        version: 'Последняя версия',
+        end: 'Ваш мир ждёт своего автора',
+        endOf: 'ждёт своего автора',
+        endLead: 'Генератор делает только черновик. Остальное за вами.',
+      };
+const row: [keyof typeof CUT, number][] = [['conifer-1', 0.62], ['peak-1', 1.5], ['conifer-2', 0.7], ['castle-1', 1.25], ['broadleaf-3', 0.62], ['windmill-1', 0.95], ['town-1', 1.05], ['broadleaf-autumn-1', 0.6], ['mountain-4', 1.35], ['dragon-1', 1], ['conifer-1', 0.75], ['capital-1', 1.5], ['lighthouse-1', 1.05], ['ship-1', 0.95], ['serpent-1', 0.65]];
+---
+
+<section class="field f-amber" id="free">
+  <h2>{T.h2}</h2>
+  <div class="under">
+    <p class="lead">{T.lead}</p>
+    <p>
+      {T.support} <a href={SUPPORT}>{T.supportLink}</a>. {T.supportEnd}
+    </p>
+    <p>
+      <a href={GITHUB}>{T.source}</a>. {T.version} <a href={routeIn('releases', 'en')}>{LATEST.version}</a>, {dateIn(LATEST.date, lang)}
+    </p>
+  </div>
+  <div class="qs">
+    <h3 class="ask">{T.faq}</h3>
+    <Questions faq={faq} />
+    <p class="all"><a class="more" href={routeIn('facts', lang)}>{T.facts}</a></p>
+  </div>
+</section>
+
+<section class="end" id="end">
+  <h2 data-of={T.endOf}>{T.end}</h2>
+  <p class="lead">{T.endLead}</p>
+  <a class="btn huge" href={EDITOR}>{ui.open}</a>
+  <div class="stage" aria-hidden="true">
+    {row.map(([k, tall], i) => <Image src={CUT[k]} alt="" height={Math.round(tall * 170)} width={Math.round((tall * 170 * CUT[k].width) / CUT[k].height)} loading="lazy" style={`--t:${tall};--i:${i}`} />)}
+  </div>
+</section>
+
+<style>
+  .under {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 20px clamp(28px, 4vw, 70px);
+    margin-top: clamp(26px, 3.6vw, 56px);
+  }
+  .under p {
+    margin: 0;
+  }
+  h2 {
+    max-width: 12ch;
+    font-size: clamp(3rem, 9vw, 10rem);
+  }
+  :global(.lang-ru) #free h2 {
+    max-width: 14ch;
+    font-size: clamp(2.7rem, 7.8vw, 8.6rem);
+  }
+  .qs {
+    margin-top: clamp(60px, 8vw, 130px);
+  }
+  .ask {
+    margin-bottom: 26px;
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 900;
+  }
+  .all {
+    margin: 34px 0 0;
+  }
+  .end {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: clamp(90px, 12vw, 190px) var(--side) 0;
+    text-align: center;
+    overflow: hidden;
+    background: radial-gradient(90% 60% at 50% 100%, rgba(230, 169, 79, 0.36), transparent 72%), var(--night);
+  }
+  .end h2 {
+    max-width: 14ch;
+    font-size: clamp(2.8rem, 8vw, 8.6rem);
+  }
+  .end .lead {
+    margin: 26px 0 34px;
+    color: #efe6d2;
+  }
+  .stage {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    width: 100vw;
+    margin-top: clamp(40px, 6vw, 90px);
+    border-bottom: 10px solid #33421f;
+  }
+  .stage :global(img) {
+    flex: none;
+    width: auto;
+    height: calc(var(--t) * clamp(90px, 10.5vw, 180px));
+    max-width: none;
+    margin-inline: clamp(-26px, -1.1vw, -6px);
+    transform-origin: 50% 100%;
+  }
+  /* they get up as the page comes to them */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .stage :global(img) {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry calc(10% + var(--i) * 2.2%) entry calc(58% + var(--i) * 2.2%);
+      }
+      @keyframes -global-rise {
+        0% {
+          transform: perspective(700px) rotateX(-92deg);
+        }
+        70% {
+          transform: perspective(700px) rotateX(9deg);
+        }
+        100% {
+          transform: none;
+        }
+      }
+    }
+  }
+  @media (max-width: 860px) {
+    .under {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // the world named at the page's opening is spoken of at its end
+  const h = document.querySelector<HTMLElement>('#end h2')!;
+  addEventListener('world', (e) => {
+    const name = (e as CustomEvent<string>).detail.trim();
+    if (name) h.textContent = `${name} ${h.dataset.of}`;
+  });
+</script>

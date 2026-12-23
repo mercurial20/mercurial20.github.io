@@ -1,0 +1,178 @@
+---
+import { Image } from 'astro:assets';
+import heights from '../../assets/town/heightmap.jpg';
+import whole from '../../assets/town/whole.jpg';
+import { routeIn, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const T =
+  lang === 'en'
+    ? {
+        h2: 'It is yours. Take it.',
+        items: [
+          ['A picture up to 12,288 pixels wide', 'Drawn anew at that size, so names stay sharp in print. Planets come in several projections, a globe among them.'],
+          ['A 16-bit heightmap', 'The same mountains in Unreal, Unity, Godot or Blender.'],
+          ['The whole project in one file', 'Your maps live in your browser and are sent nowhere. This file is the backup, and the way to another device.'],
+        ],
+        more: 'Heightmap for a game engine',
+        slide: 'Move to see the map or its heights',
+        alt: 'A world map of a peninsula in Loremapper',
+        altH: 'The heightmap of the same peninsula: the higher, the lighter',
+      }
+    : {
+        h2: 'Всё это ваше. Забирайте.',
+        items: [
+          ['Картинка до 12 288 пикселей в ширину', 'Карта рисуется заново в этом размере, поэтому подписи чёткие и в печати. Планету можно выгрузить в разных проекциях, в том числе глобусом.'],
+          ['Карта высот, 16 бит', 'Те же горы в Unreal, Unity, Godot или Blender.'],
+          ['Весь проект одним файлом', 'Карты живут в вашем браузере и никуда не отправляются. Этот файл и резервная копия, и способ перенести карту на другое устройство.'],
+        ],
+        more: 'Карта высот для игрового движка',
+        slide: 'Двигайте, чтобы увидеть карту или её высоты',
+        alt: 'Карта полуострова в Loremapper',
+        altH: 'Карта высот того же полуострова: чем выше, тем светлее',
+      };
+---
+
+<section class="f-rust take" id="take">
+  <div class="words">
+    <h2>{T.h2}</h2>
+    <dl>
+      {
+        T.items.map(([h, p], i) => (
+          <div>
+            <dt>{h}</dt>
+            <dd>
+              {p}
+              {i === 1 && <a href={routeIn('tutHeightmap', lang)}>{T.more}</a>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <div class="split">
+    <Image src={whole} alt={T.alt} width={1800} widths={[900, 1800]} sizes="(max-width: 860px) 160vw, 62vw" loading="lazy" />
+    <Image class="heights" src={heights} alt={T.altH} width={1600} widths={[900, 1600]} sizes="(max-width: 860px) 160vw, 62vw" loading="lazy" />
+    <i aria-hidden="true"></i>
+    <input type="range" min="0" max="100" step="0.1" value="50" aria-label={T.slide} />
+  </div>
+</section>
+
+<style>
+  .take {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    min-height: 100svh;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .words {
+    align-self: center;
+    padding: clamp(80px, 10vh, 130px) clamp(28px, 4vw, 72px) clamp(100px, 13vh, 140px) var(--side);
+  }
+  h2 {
+    font-size: clamp(2.6rem, 5.6vw, 6.2rem);
+  }
+  dl {
+    margin: clamp(26px, 4vh, 48px) 0 0;
+  }
+  dl > div {
+    padding: 18px 0 20px;
+    border-top: 2px solid var(--rule);
+  }
+  dt {
+    color: var(--head);
+    font: 800 clamp(1.35rem, 1.9vw, 2rem) / 1.1 var(--display);
+    font-feature-settings: 'lnum';
+  }
+  dd {
+    margin: 6px 0 0;
+    max-width: 34em;
+  }
+  .split {
+    --x: 50%;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    min-height: 60vw;
+  }
+  @media (min-width: 861px) {
+    .split {
+      min-height: 0;
+    }
+  }
+  .split :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 46% 60%;
+  }
+  .split :global(.heights) {
+    clip-path: inset(0 0 0 var(--x));
+  }
+  .split i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--x);
+    width: 4px;
+    margin-left: -2px;
+    background: var(--amber);
+  }
+  .split i::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46px;
+    height: 46px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323170a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6 3.5 12 9 18M15 6l5.500 6L15 18'/%3E%3C/svg%3E") center / 26px no-repeat;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .split:has(input:focus-visible) i {
+    outline: 3px solid #fff;
+  }
+  @media (max-width: 860px) {
+    .take {
+      grid-template-columns: 1fr;
+    }
+    .words {
+      padding: 80px var(--side) 40px;
+    }
+    .split {
+      height: 86vw;
+    }
+  }
+</style>
+
+<script>
+  const split = document.querySelector<HTMLElement>('#take .split')!;
+  const input = split.querySelector('input')!;
+  const set = (v: number) => split.style.setProperty('--x', v + '%');
+  input.addEventListener('input', () => set(Number(input.value)));
+  // (a mouse need not press)
+  split.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = split.getBoundingClientRect();
+    const v = ((e.clientX - b.left) / b.width) * 100;
+    input.value = String(v);
+    set(v);
+  });
+</script>

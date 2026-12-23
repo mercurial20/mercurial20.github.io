@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0-alpha.3] — 2026-12-22
+
+### Fixed
+
+- **What is painted in a detail place on a small map is seen whole at any zoom.** On maps up to some 90 km across (185 km at 4096 cells), a place with much painted in it was cut off in steps when seen from afar, and the part shown moved along with the view. The maps themselves were whole: nothing has to be painted again.
+- **A saved picture of the map** has everything painted in its places, wherever the screen's own view stands.
+- **Drawn maps: the woods no longer lag at the edge of the screen** when the map is moved or stepped back from.
+- **Drawn maps on a very large window** (4K at 100 %) come to rest: the ground was being made again and again without end.
+
+## [1.6.0-alpha.2] — 2026-12-20
+
+### Added
+
+- **What's new tells of tablets and phones.** The dialog opens once for those who used Loremapper before, with the news of 1.6.0 at its head: maps are made on a tablet or a phone as on a computer. It asks how touch works on your device, and says where maps are kept: in the browser of each device, to be carried over as a project file.
+
+### Changed
+
+- **Nothing says any more that maps are made on a computer alone:** the README, the page's description for search engines and the notes of the read-only viewer tell of tablets and phones too, and the viewer's note has a link to the editor.
+
+### Fixed
+
+- **What's new fits a phone's screen:** its text ran out of sight to the right in a narrow window.
+
 ## [1.6.0-alpha.1] — 2026-12-20
 
 ### Added
@@ -714,7 +737,9 @@ First public beta.
 - Export to PNG (current view or whole planet, complete map or revealed areas only), 16/8-bit heightmap PNG, and `.loremap` project archives with re-import.
 - Docker image (nginx) and `compose.yaml` for one-command self-hosting.
 
-[Unreleased]: https://github.com/mercurial20/loremapper/compare/v1.6.0-alpha.1...HEAD
+[Unreleased]: https://github.com/mercurial20/loremapper/compare/v1.6.0-alpha.3...HEAD
+[1.6.0-alpha.3]: https://github.com/mercurial20/loremapper/compare/v1.6.0-alpha.2...v1.6.0-alpha.3
+[1.6.0-alpha.2]: https://github.com/mercurial20/loremapper/compare/v1.6.0-alpha.1...v1.6.0-alpha.2
 [1.6.0-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.9-alpha.1...v1.6.0-alpha.1
 [1.5.9-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.8-alpha.1...v1.5.9-alpha.1
 [1.5.8-alpha.1]: https://github.com/mercurial20/loremapper/compare/v1.5.7-alpha.2...v1.5.8-alpha.1

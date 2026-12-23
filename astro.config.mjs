@@ -14,7 +14,7 @@ const changed = (...files) => execFileSync('git', ['log', '-1', '--format=%cs', 
 /** What a page is made of, for the date it was last changed. */
 function lastmod(path) {
   if (path === '/loremapper/' || path === '/releases/') return released;
-  if (path === '/' || path === '/ru/') return changed('src/components/HomePage.astro', 'src/facts.ts');
+  if (path === '/' || path === '/ru/') return changed('src/components/HomePage.astro', 'src/components/home', 'src/facts.ts');
   if (path === '/facts/' || path === '/ru/fakty/') return changed('src/components/FactsPage.astro', 'src/facts.ts');
   const at = 'src/pages' + path.replace(/\/$/, '');
   const file = [`${at}.astro`, `${at}/index.astro`].find((f) => existsSync(f));
@@ -29,6 +29,7 @@ export default defineConfig({
   site: SITE,
   trailingSlash: 'always',
   build: { format: 'directory' },
+  devToolbar: { enabled: false },
   // (by default a line's end before a link is dropped, and the word before it sticks to the link)
   compressHTML: true,
   i18n: {

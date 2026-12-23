@@ -1,65 +1,55 @@
 ---
-import { Image } from 'astro:assets';
-import Article from '../../layouts/Article.astro';
-import { IMG } from '../../images';
-import { howTo } from '../../howto';
-import { EDITOR, routeIn } from '../../i18n';
+import Act from '../../components/Act.astro';
+import Terms from '../../components/Terms.astro';
+import Guide from '../../layouts/Guide.astro';
+import { routeIn } from '../../i18n';
 
 const steps = [
-  { name: 'Create a map of the right size', text: 'Open the editor and make a new map: a flat map from 250 km (a region) to 10,000 km (a continent or more), or a whole planet. The size is real: a mountain range will be 100–200 km wide on any map.' },
-  { name: 'Open Generate and pick a shape', text: 'Press Generate in the top bar. Small flat maps offer shapes such as Part of a continent, Coast, Peninsula, Inland, Island, Island and islets, Archipelago, Inner sea or Meteorite crater; big maps and planets offer whole-world layouts such as Continents or Supercontinent.' },
-  { name: 'Choose the climate and realism', text: 'Pick a climate from Tropical to Polar. Realism (Easy to Ultra) sets how long the river network is allowed to settle: higher levels give longer rivers and cleaner valleys and take a few seconds more.' },
-  { name: 'Fine-tune in Advanced settings', text: 'Open Advanced settings to set how much of the land mountains and ranges cover, how hilly the land between them is, and on flat maps the prevailing wind: where it blows from, how strong, moist and warm it is. Slopes facing the wind are wet; the land behind a range lies in its rain shadow.' },
-  { name: 'Use a seed, or try variants', text: 'A seed such as amber-drake-7 always gives the same world with the same settings. Press the dice for a new one, or Variants to see several worlds side by side and pick one.' },
-  { name: 'Generate, then make it yours', text: 'Press Generate. Anything can be undone. Then edit: drag the generated mountain ranges, raise or lower land with brushes, add rivers, paint biomes, and name lands and seas in the Lands & seas panel (Write name on map puts the name on the map).' },
+  { name: 'Choose Generate a world', text: 'Open the editor, and it asks what to begin with. Take **Generate a world**. (With a map already open, press **Maps**, then the same choice is under **New map**.)', shot: 'new-map', alt: 'The New map dialog in Loremapper: a drawn map, a generated world, the real world, built-in worlds or an empty map' },
+  { name: 'Give it a size', text: 'A **Planet map** wraps around. A **Flat map** runs from 250 km, a region, to 10,000 km, a continent and more. The size is real: a mountain range will be 100–200 km wide on any map. Press **Create and generate…**', shot: 'new-size', alt: 'Choosing a flat map 1,800 by 1,200 km in Loremapper' },
+  { name: 'Pick a shape and a climate', text: 'Small flat maps offer shapes such as Part of a continent, Coast, Peninsula, Inland, Island, Archipelago, Inner sea or Meteorite crater; big maps and planets offer whole-world layouts such as Continents or Supercontinent. The **Climate** goes from Tropical to Polar. Press **Variants** and six worlds lie side by side: click the one you like.', shot: 'gen-shape', alt: 'The Generate world dialog in Loremapper with a peninsula chosen and six variants of it shown as small maps' },
+  { name: 'Turn the wind', text: 'Open **Advanced settings**. Here you set how much of the land mountains cover, how hilly the rest is, and on flat maps where the wind blows from, how strong, moist and warm it is. Slopes facing the wind are wet; behind a range it is dry. Switch on **Scatter named settlements** to have realms, capitals and towns.', shot: 'gen-adv', alt: 'Advanced settings of the generator in Loremapper: land, mountains, temperature, wind, rivers and settlements' },
+  { name: 'Press Generate', text: 'A few seconds, and there is a land. **Realism** decides how long the rivers are allowed to settle: High and Ultra give longer rivers and cleaner valleys and take a little more time. Not what you wanted? Undo, or take another seed. The same seed with the same settings gives the same world.', shot: 'world', alt: 'A generated peninsula in the Loremapper editor with three realms, named towns, forests and mountains' },
+  { name: 'Now make it yours', text: 'Drag the generated ranges, raise a hill or sink a valley with the brushes under **Relief**, add rivers under **Water**, paint woods and deserts under **Climate**. Rename everything: the names are only a suggestion. Under **Display** the same land can turn into an atlas, an engraving or pixel art.', shot: 'display', alt: 'The Display panel in Loremapper with eight map styles' },
 ];
-const title = 'How to Generate a Fantasy Continent from a Seed (Free) | Loremapper';
-const description = 'Step by step: generate a believable fantasy continent, island or planet in Loremapper — size, shape, climate, wind, seed and variants — then edit it by hand. Free, in the browser.';
 ---
 
-<Article
+<Guide
   lang="en"
   page="tutContinent"
-  title={title}
-  description={description}
+  title="How to Generate a Fantasy Continent from a Seed (Free) | Loremapper"
+  description="Step by step: generate a believable fantasy continent, island or planet in Loremapper — size, shape, climate, wind, seed and variants — then edit it by hand. Free, in the browser."
   h1="How to generate a fantasy continent"
   crumb="Generate a continent"
-  parent={{ page: 'guides', name: 'Guides' }}
-  article={{ published: '2026-11-06', modified: '2026-11-06' }}
-  schema={[howTo({ name: 'How to generate a fantasy continent in Loremapper', description, url: routeIn('tutContinent', 'en'), steps, minutes: 5, lang: 'en' })]}
+  task="How to generate a fantasy continent in Loremapper"
+  minutes={10}
+  published="2026-11-06"
+  modified="2026-12-23"
+  steps={steps}
+  tone="f-sea"
+  cut={[['mountain-4', 0.8], ['peak-2', 1.1]]}
+  next={[['tutTown', 'Build a town on it and walk it'], ['tutFog', 'Hide it from the players'], ['tutHeightmap', 'Take it into a game engine'], ['guide', 'Seven steps to a world people believe']]}
 >
-  <p class="lead">
-    Loremapper's generator builds a continent the way land forms: mountain ranges in belts, rivers that drain real basins to the sea, climate that follows
-    the wind. This guide takes about five minutes and needs no account.
+  <p slot="lead">
+    Loremapper's generator builds a continent the way land forms: mountain ranges in belts, rivers that drain real basins to the sea, climate that follows the wind. Ten minutes, and you
+    stand on a shore nobody has seen.
   </p>
-  <figure>
-    <Image class="shot" src={IMG.generate} alt="The Generate world dialog in Loremapper with land shapes, climate and realism settings" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" />
-    <figcaption>The Generate world dialog: shape, climate, realism, seed.</figcaption>
-  </figure>
-
-  <h2>Steps</h2>
-  <ol class="steps">
-    {steps.map((s, i) => (
-      <li id={`step-${i + 1}`}>
-        <b>{s.name}.</b> {s.text}
-      </li>
-    ))}
-  </ol>
-
-  <h2>Tips for a believable result</h2>
-  <ul>
-    <li>Match the size to the story: a kingdom is a few hundred kilometres across; a continent several thousand.</li>
-    <li>Keep the default middle settings first — they are Earth-like — and change one thing at a time.</li>
-    <li>Check the relief in the height view (Height in the top bar): every point has an elevation in metres.</li>
-    <li>For a planet, the map wraps around east to west; for a region, the land runs on past the edges like part of a bigger continent.</li>
-  </ul>
-  <figure>
-    <Image class="shot" src={IMG.elevation} alt="A generated continent in Loremapper in the height view, with shaded relief" width={1200} widths={[760, 1200]} sizes="(max-width: 860px) 100vw, 760px" loading="lazy" />
-  </figure>
-
-  <h2>Next</h2>
-  <p>
-    Read <a href={routeIn('guide', 'en')}>how to make a fantasy map</a> for the design side, make a <a href={routeIn('tutFog', 'en')}>player map with fog of war</a>,
-    or <a href={routeIn('tutHeightmap', 'en')}>export a heightmap</a> for a game engine. Or just <a href={EDITOR}>open the editor</a>.
-  </p>
-</Article>
+  <Act h2="Four habits of believable land" tone="f-moss">
+    <p>The generator keeps to geography by itself. These keep you to it when you start changing things.</p>
+    <Terms
+      slot="more"
+      items={[
+        ['Match the size to the story', 'A kingdom is a few hundred kilometres across; a continent several thousand.'],
+        ['Change one thing at a time', 'The middle settings are Earth-like. Leave them for the first land, then move one slider and look what it did.'],
+        ['Look at the heights', 'Turn on height colours or contours under Display: every point has an elevation in metres.'],
+        ['Mind the edges', 'A planet wraps around from east to west. A region runs on past its edges, like a part of a bigger continent.'],
+      ]}
+    />
+  </Act>
+  <Act h2="And if there is no idea yet?" tone="f-rust">
+    <p>
+      Generate five lands and look for the one that asks a question. Why is there a town at the end of that pass? Who holds the strait? A map often comes before the story. Then read
+      <a href={routeIn('guide', 'en')}>how to make a fantasy map</a> for the design side.
+    </p>
+  </Act>
+</Guide>

@@ -8,7 +8,7 @@
 import type { Lang } from './i18n';
 
 /** The app's version these facts were last checked against. */
-export const FACTS_CHECKED = { version: '1.6.0-alpha.1', date: '2026-12-20' };
+export const FACTS_CHECKED = { version: '1.6.0-alpha.3', date: '2026-12-23' };
 
 export interface Section {
   id: string;
@@ -67,6 +67,7 @@ export const FACTS: Record<Lang, Section[]> = {
         ['A whole country at once', 'Drag a frame over a land, and towns, villages, castles and farms are set where people would settle and joined by roads.'],
         ['By hand', 'A building tool with more than 200 kinds of buildings, walls, gates and fences. Architecture of several traditions: temperate, desert, highland, warm coast, steppe, northern, Slavic and East Asian.'],
         ['On the same map', 'The town stands inside your world map: zoom from the continent down to a street. Buildings can be shown in 2.5D, with façades and roofs.'],
+        ['Inside, in 3D', 'A place on a world map can be opened in 3D: circle over the roofs, walk the streets or fly, in the morning, by day, at the golden hour or at dusk. An early look; drawn maps do not have it.'],
       ],
     },
     {
@@ -156,6 +157,7 @@ export const FACTS: Record<Lang, Section[]> = {
         ['Целый край сразу', 'Обведите землю рамкой, и города, деревни, замки и фермы встанут там, где поселились бы люди, а дороги их свяжут.'],
         ['Руками', 'Инструмент «Здание» с более чем 200 видами зданий, стен, ворот и заборов. Есть архитектура разных традиций: умеренной полосы, пустыни, гор, тёплого побережья, степи, севера, славянских земель и Восточной Азии.'],
         ['На той же карте', 'Город стоит внутри карты мира: можно приблизиться от материка до улицы. Здания показываются и в объёме 2.5D, с фасадами и крышами.'],
+        ['Внутри, в 3D', 'Место на карте мира открывается в 3D: можно облететь крыши, пройти по улицам или взлететь, утром, днём, на закате или в сумерках. Это ранняя версия, у рисованных карт её нет.'],
       ],
     },
     {

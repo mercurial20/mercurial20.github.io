@@ -1,6 +1,6 @@
 /** The site's pages in each language, so every page links to its translation. */
 export type Lang = 'en' | 'ru';
-export type PageId = 'home' | 'generator' | 'cities' | 'drawn' | 'real' | 'dnd' | 'guide' | 'guides' | 'tutContinent' | 'tutFog' | 'tutHeightmap' | 'compare' | 'vsInkarnate' | 'vsAzgaar' | 'vsWonderdraft' | 'vsWatabou' | 'facts' | 'releases';
+export type PageId = 'home' | 'generator' | 'cities' | 'drawn' | 'real' | 'dnd' | 'guide' | 'guides' | 'tutContinent' | 'tutTown' | 'tutDrawn' | 'tutFog' | 'tutHeightmap' | 'compare' | 'vsInkarnate' | 'vsAzgaar' | 'vsWonderdraft' | 'vsWatabou' | 'facts' | 'releases';
 
 /** Each page in each language it is written in (English always). */
 export const ROUTES: Record<PageId, { en: string; ru?: string }> = {
@@ -13,6 +13,8 @@ export const ROUTES: Record<PageId, { en: string; ru?: string }> = {
   guide: { en: '/how-to-make-a-fantasy-map/', ru: '/ru/kak-sdelat-fentezi-kartu/' },
   guides: { en: '/guides/', ru: '/ru/rukovodstva/' },
   tutContinent: { en: '/guides/generate-a-fantasy-continent/', ru: '/ru/rukovodstva/sgenerirovat-materik/' },
+  tutTown: { en: '/guides/build-a-fantasy-town/', ru: '/ru/rukovodstva/postroit-gorod/' },
+  tutDrawn: { en: '/guides/draw-a-fantasy-map/', ru: '/ru/rukovodstva/narisovat-kartu/' },
   tutFog: { en: '/guides/player-map-with-fog-of-war/', ru: '/ru/rukovodstva/karta-dlya-igrokov-s-tumanom-vojny/' },
   tutHeightmap: { en: '/guides/heightmap-for-game-engines/', ru: '/ru/rukovodstva/karta-vysot-dlya-igrovyh-dvizhkov/' },
   compare: { en: '/alternatives/', ru: '/ru/sravnenie/' },
@@ -38,8 +40,12 @@ export const SUPPORT = 'https://ko-fi.com/loremapper';
 export const UI = {
   en: {
     open: 'Open the editor',
-    openShort: 'Open editor',
-    nav: { generator: 'Generator', cities: 'Cities', drawn: 'Drawn maps', real: 'Real Earth', dnd: 'For D&D', guides: 'Guides', compare: 'Compare', facts: 'Facts', releases: 'Releases' },
+    openShort: 'Open the editor',
+    menu: 'Menu',
+    close: 'Close',
+    skip: 'Skip to the text',
+    foot: { maps: 'What it makes', learn: 'Learn', project: 'The project' },
+    nav: { generator: 'Worlds', cities: 'Cities', drawn: 'Drawn maps', real: 'Real Earth', dnd: 'For D&D', guides: 'Guides', compare: 'Compare', facts: 'Facts', releases: 'Releases' },
     free: 'Free · open source · no account',
     footer: 'Loremapper is a free, non-commercial, open-source project under the MIT License. Your maps stay in your browser.',
     source: 'Source code',
@@ -51,8 +57,12 @@ export const UI = {
   },
   ru: {
     open: 'Открыть редактор',
-    openShort: 'Редактор',
-    nav: { generator: 'Генератор', cities: 'Города', drawn: 'Рисованные карты', real: 'Настоящая Земля', dnd: 'Для D&D', guides: 'Руководства', compare: 'Сравнение', facts: 'Факты', releases: 'Версии' },
+    openShort: 'Открыть редактор',
+    menu: 'Меню',
+    close: 'Закрыть',
+    skip: 'Сразу к тексту',
+    foot: { maps: 'Что умеет', learn: 'Как делать', project: 'Проект' },
+    nav: { generator: 'Миры', cities: 'Города', drawn: 'Рисованные карты', real: 'Настоящая Земля', dnd: 'Для D&D', guides: 'Руководства', compare: 'Сравнение', facts: 'Факты', releases: 'Версии' },
     free: 'Бесплатно · открытый код · без регистрации',
     footer: 'Loremapper — бесплатный некоммерческий проект с открытым кодом (лицензия MIT). Ваши карты остаются в вашем браузере.',
     source: 'Исходный код',

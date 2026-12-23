@@ -1,0 +1,208 @@
+---
+import { routeIn, UI, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pic = import.meta.glob<string>('../../assets/peoples/*.webp', { query: '?url', import: 'default', eager: true });
+const url = (id: string) => pic[`../../assets/peoples/${id}.webp`];
+const T =
+  lang === 'en'
+    ? {
+        h2: 'Same ford, eight peoples',
+        lead: 'A river, a bend, a good place to cross. Choose who settles there, and Loremapper builds their town: market, quay, walls, yards and fields.',
+        alt: 'The same bend of a river with a town built by a people of its own, seen from above',
+        list: { west: 'Western', desert: 'Desert', highland: 'Highland', coast: 'Warm coast', nomad: 'Steppe', north: 'Northern', slavic: 'Slavic', east: 'East Asian' },
+        group: 'Who builds the town',
+        after: 'You see the plan first. Then move a house, widen a street, burn a quarter down.',
+        more: 'How cities are made',
+      }
+    : {
+        h2: 'Один брод, восемь народов',
+        lead: 'Река, излучина, удобный брод. Выберите, кто здесь поселится, и Loremapper построит их город: рынок, причал, стены, дворы и поля.',
+        alt: 'Одна и та же излучина реки с городом, который построил свой народ, вид сверху',
+        list: { west: 'Западный', desert: 'Пустынный', highland: 'Горный', coast: 'Южный', nomad: 'Степной', north: 'Северный', slavic: 'Славянский', east: 'Восточный' },
+        group: 'Кто строит город',
+        after: 'Сначала вы видите план. А потом передвиньте дом, расширьте улицу, сожгите квартал.',
+        more: 'Как делаются города',
+      };
+const ids = Object.keys(T.list) as (keyof typeof T.list)[];
+---
+
+<section class="field f-paper town" id="town">
+  <div class="left">
+    <h2>{T.h2}</h2>
+    <p class="lead">{T.lead}</p>
+    <div class="peoples" role="group" aria-label={T.group}>
+      {ids.map((id, i) => <button type="button" data-src={url(id)} aria-pressed={i === 0 ? 'true' : 'false'}>{T.list[id]}</button>)}
+    </div>
+    <p class="after">{T.after} <a class="on" href={routeIn('cities', lang)}>{T.more}</a></p>
+  </div>
+  <div class="view">
+    <img src={url('west')} alt={T.alt} width="1800" height="1200" loading="lazy" decoding="async" />
+  </div>
+</section>
+
+<style>
+  .town {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    padding: 0;
+    min-height: 100svh;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(72px, 9vh, 120px) clamp(28px, 4vw, 72px) clamp(96px, 13vh, 130px) var(--side);
+  }
+  h2 {
+    font-size: clamp(2.6rem, 5.4vw, 6rem);
+  }
+  :global(.lang-ru) h2 {
+    font-size: clamp(2.4rem, 5.1vw, 5.6rem);
+  }
+  .lead {
+    margin: 1em 0 0;
+    max-width: 30em;
+  }
+  .peoples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.55em;
+    margin: clamp(18px, 3vh, 34px) 0 clamp(16px, 2.6vh, 28px);
+    font: 800 clamp(1.7rem, 2.75vw, 3.05rem) / 1.24 var(--display);
+    letter-spacing: -0.015em;
+  }
+  button {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: color-mix(in srgb, var(--umber) 46%, var(--paper));
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+  button:hover {
+    color: var(--umber);
+  }
+  button[aria-pressed='true'] {
+    color: var(--rust);
+  }
+  button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.1em;
+    height: 0.07em;
+    background: currentColor;
+  }
+  .after {
+    max-width: 30em;
+    margin: 0;
+  }
+  .view {
+    position: relative;
+    overflow: hidden;
+    background: #7f9a4e;
+  }
+  .view :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 34% 50%;
+  }
+  /* a new town spreads from the bridge */
+  .view :global(img.new) {
+    animation: spread 1s var(--ease) both;
+  }
+  @keyframes -global-spread {
+    from {
+      clip-path: circle(0 at var(--x, 40%) var(--y, 62%));
+    }
+    to {
+      clip-path: circle(140% at var(--x, 40%) var(--y, 62%));
+    }
+  }
+  @media (max-width: 860px) {
+    .town {
+      grid-template-columns: 1fr;
+    }
+    .left {
+      display: contents;
+    }
+    .left > * {
+      margin-inline: var(--side);
+    }
+    h2 {
+      margin-top: 80px;
+    }
+    .lead {
+      margin-block: 18px 26px;
+    }
+    .view {
+      order: 1;
+      height: 58svh;
+    }
+    .peoples {
+      order: 2;
+      margin-block: 22px 14px;
+      font-size: 1.85rem;
+    }
+    .after {
+      order: 3;
+      margin-bottom: 72px;
+    }
+  }
+</style>
+
+<script>
+  const el = document.getElementById('town')!;
+  const view = el.querySelector<HTMLElement>('.view')!;
+  const buttons = [...el.querySelectorAll<HTMLButtonElement>('.peoples button')];
+  const alt = view.querySelector('img')!.alt;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let now = 0, turn = 0, busy = 0;
+
+  const show = async (i: number) => {
+    if (i === now) return;
+    now = i;
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    const mine = ++busy;
+    const im = new Image();
+    im.src = buttons[i].dataset.src!;
+    im.alt = alt;
+    await im.decode().catch(() => {});
+    if (mine !== busy) return;
+    if (!calm) im.className = 'new';
+    view.append(im);
+    const old = [...view.querySelectorAll('img')].slice(0, -1);
+    const clear = () => old.forEach((o) => o.remove());
+    if (calm) clear();
+    else im.addEventListener('animationend', clear, { once: true });
+  };
+  // the peoples come by turns until one is chosen
+  const stop = () => clearInterval(turn);
+  buttons.forEach((b, i) =>
+    b.addEventListener('click', () => {
+      stop();
+      turn = -1;
+      show(i);
+    }),
+  );
+  new IntersectionObserver(
+    ([e]) => {
+      if (turn < 0) return;
+      stop();
+      if (e.isIntersecting && !calm) turn = window.setInterval(() => show((now + 1) % buttons.length), 3400);
+    },
+    { threshold: 0.35 },
+  ).observe(view);
+</script>

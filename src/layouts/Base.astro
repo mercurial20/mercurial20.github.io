@@ -1,8 +1,14 @@
 ---
 import '@fontsource-variable/cinzel';
-import '@fontsource-variable/eb-garamond';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/alegreya';
+import '@fontsource-variable/alegreya/wght-italic.css';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/400-italic.css';
+import '@fontsource/alegreya-sans/700.css';
+import '@fontsource/alegreya-sans/800.css';
 import '../styles/site.css';
+import display from '@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2?url';
+import displayRu from '@fontsource-variable/alegreya/files/alegreya-cyrillic-wght-normal.woff2?url';
 import { EDITOR, GITHUB, REDDIT, ROUTES, routeIn, SITE, SUPPORT, UI, type Lang, type PageId } from '../i18n';
 
 interface Props {
@@ -13,23 +19,31 @@ interface Props {
   /** Structured data for this page (schema.org objects). */
   schema?: object[];
   image?: string;
+  /** The field of colour the page opens with: the name and the language lie on it. */
+  tone?: string;
 }
 
-const { lang, page, title, description, schema = [], image = `${SITE}/social-preview.jpg` } = Astro.props;
+const { lang, page, title, description, schema = [], image = `${SITE}/social-preview.jpg`, tone = 'f-night' } = Astro.props;
 const ui = UI[lang];
 const other: Lang = lang === 'en' ? 'ru' : 'en';
 const url = SITE + routeIn(page, lang);
-const navItems = (['generator', 'cities', 'dnd', 'guides', 'compare'] as const).map((id) => ({ id, href: routeIn(id, lang), label: ui.nav[id] }));
+const navItems = (['generator', 'cities', 'drawn', 'real', 'dnd', 'guides', 'compare'] as const).map((id) => ({ id, href: routeIn(id, lang), label: ui.nav[id] }));
 const ru = ROUTES[page].ru;
 // a page in a section marks that section in the menu
 const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : page.startsWith('vs') ? 'compare' : page;
+const foot = [
+  { name: ui.foot.maps, links: (['generator', 'cities', 'drawn', 'real', 'dnd'] as const).map((id) => [routeIn(id, lang), ui.nav[id]]) },
+  { name: ui.foot.learn, links: (['guides', 'compare', 'facts'] as const).map((id) => [routeIn(id, lang), ui.nav[id]]) },
+  // (the releases are written in English alone: routeIn would lead a Russian reader to the home page)
+  { name: ui.foot.project, links: [[ROUTES.releases.en, ui.nav.releases], [GITHUB, ui.source], [REDDIT, 'r/LoreMapper'], [SUPPORT, ui.supportOn]] },
+];
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -44,6 +58,7 @@ const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : 
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" as="font" type="font/woff2" href={lang === 'ru' ? displayRu : display} crossorigin />
 
     <meta property="og:type" content={page === 'guide' || page.startsWith('tut') ? 'article' : 'website'} />
     <meta property="og:site_name" content="Loremapper" />
@@ -61,42 +76,94 @@ const section: PageId = page.startsWith('tut') || page === 'guide' ? 'guides' : 
     {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   </head>
   <body class={`lang-${lang}`}>
-    <header class="top">
-      <a class="brand" href={routeIn('home', lang)} aria-label="Loremapper">
-        <img src="/favicon.svg" alt="" width="26" height="26" />
+    <a class="skip" href="#main">{ui.skip}</a>
+    <header class={`top ${tone}`} style="background: none">
+      <a class="brand" href={routeIn('home', lang)}>
+        <img src="/favicon.svg" alt="" width="30" height="30" />
         <span>Loremapper</span>
       </a>
-      <nav aria-label={lang === 'en' ? 'Pages' : 'Разделы'}>
-        {navItems.map((n) => <a href={n.href} aria-current={n.id === section ? 'page' : undefined}>{n.label}</a>)}
-      </nav>
       <a class="lang" href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
-      <a class="support" href={SUPPORT} aria-label={ui.supportOn} title={ui.supportOn}>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z" /></svg>
-        <span>{ui.support}</span>
-      </a>
-      <a class="btn primary" href={EDITOR}>{ui.openShort}</a>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="foot">
-      <p>{ui.footer}</p>
-      <p class="links">
-        <a href={EDITOR}>{ui.open}</a>
-        <a href={routeIn('generator', lang)}>{ui.nav.generator}</a>
-        <a href={routeIn('cities', lang)}>{ui.nav.cities}</a>
-        <a href={routeIn('drawn', lang)}>{ui.nav.drawn}</a>
-        <a href={routeIn('real', lang)}>{ui.nav.real}</a>
-        <a href={routeIn('guides', lang)}>{ui.nav.guides}</a>
-        <a href={routeIn('compare', lang)}>{ui.nav.compare}</a>
-        <a href={routeIn('facts', lang)}>{ui.nav.facts}</a>
-        {/* (written in English alone: routeIn would lead a Russian reader to the home page) */}
-        <a href={ROUTES.releases.en} hreflang="en">{ui.nav.releases}</a>
-        <a href={GITHUB}>{ui.source}</a>
-        <a href={REDDIT}>{ui.community}: r/LoreMapper</a>
-        <a href={SUPPORT}>{ui.supportOn}</a>
-        <a href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
-      </p>
+      <div class="cols">
+        <div>
+          <a class="brand" href={routeIn('home', lang)}>
+            <img src="/favicon.svg" alt="" width="30" height="30" />
+            <span>Loremapper</span>
+          </a>
+          <p>{ui.footer}</p>
+          <p>
+            <a href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
+          </p>
+        </div>
+        {
+          foot.map((c) => (
+            <nav aria-label={c.name}>
+              <h2>{c.name}</h2>
+              <ul>
+                {c.links.map(([href, name]) => (
+                  <li>
+                    <a href={href}>{name}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))
+        }
+      </div>
     </footer>
+
+    <div class="sheet" id="sheet" inert>
+      {navItems.map((n) => <a href={n.href} aria-current={n.id === section ? 'page' : undefined}>{n.label}</a>)}
+      <a class="small" href={routeIn('facts', lang)}>{ui.nav.facts}</a>
+      <a class="small" href={routeIn(page, other)} hreflang={other} lang={other}>{ui.lang}</a>
+    </div>
+    <div class="dock" id="dock">
+      <span class="scale" aria-hidden="true"><i></i></span>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="sheet" data-open={ui.menu} data-close={ui.close}>{ui.menu}</button>
+      <nav aria-label={lang === 'en' ? 'Pages' : 'Разделы'}>
+        {navItems.map((n) => <a href={n.href} aria-current={n.id === section ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <a class="go" href={EDITOR}>{ui.openShort}</a>
+    </div>
+    <script>
+      const dock = document.getElementById('dock')!;
+      const sheet = document.getElementById('sheet')!;
+      const menu = dock.querySelector<HTMLButtonElement>('.menu')!;
+      // how much of the page is read, on the scale bar
+      let due = false;
+      const read = () => {
+        due = false;
+        const whole = document.documentElement.scrollHeight - innerHeight;
+        dock.style.setProperty('--read', String(whole > 0 ? Math.min(100, (scrollY / whole) * 100) : 100));
+      };
+      const soon = () => {
+        if (due) return;
+        due = true;
+        requestAnimationFrame(read);
+      };
+      addEventListener('scroll', soon, { passive: true });
+      addEventListener('resize', soon);
+      read();
+
+      const show = (on: boolean) => {
+        sheet.classList.toggle('shown', on);
+        sheet.inert = !on;
+        menu.setAttribute('aria-expanded', String(on));
+        menu.textContent = on ? menu.dataset.close! : menu.dataset.open!;
+        document.documentElement.style.overflow = on ? 'hidden' : '';
+      };
+      menu.addEventListener('click', () => show(!sheet.classList.contains('shown')));
+      addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sheet.classList.contains('shown')) {
+          show(false);
+          menu.focus();
+        }
+      });
+      matchMedia('(min-width: 981px)').addEventListener('change', () => show(false));
+    </script>
   </body>
 </html>

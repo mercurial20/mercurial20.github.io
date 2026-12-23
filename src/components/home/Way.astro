@@ -1,0 +1,244 @@
+---
+import { Image } from 'astro:assets';
+import { routeIn, type Lang, type PageId } from '../../i18n';
+import { CUT } from '../../images';
+
+interface Props {
+  lang: Lang;
+  /** Without its heading: on the page of the guides themselves. */
+  bare?: boolean;
+}
+const { lang, bare = false } = Astro.props;
+const T =
+  lang === 'en'
+    ? {
+        h2: 'Six stops from a blank page to a world',
+        lead: 'Short guides with a picture at every step. Begin anywhere.',
+        all: 'All guides',
+        stops: {
+          tutContinent: ['Generate a continent', 'Ten minutes'],
+          tutTown: ['Build a town and walk it', 'Fifteen minutes'],
+          tutDrawn: ['Draw a map by hand', 'Fifteen minutes'],
+          tutFog: ['Hide it from the players', 'Ten minutes'],
+          tutHeightmap: ['Take it into a game engine', 'Ten minutes'],
+          guide: ['Make a world people believe', 'Seven steps of design'],
+        },
+      }
+    : {
+        h2: 'Шесть остановок от пустого листа до мира',
+        lead: 'Короткие руководства с картинкой на каждом шаге. Начать можно с любого.',
+        all: 'Все руководства',
+        stops: {
+          tutContinent: ['Сгенерировать материк', 'Десять минут'],
+          tutTown: ['Построить город и пройтись по нему', 'Пятнадцать минут'],
+          tutDrawn: ['Нарисовать карту самому', 'Пятнадцать минут'],
+          tutFog: ['Спрятать лишнее от игроков', 'Десять минут'],
+          tutHeightmap: ['Перенести в игровой движок', 'Десять минут'],
+          guide: ['Придумать мир, в который веришь', 'Семь шагов замысла'],
+        },
+      };
+/** Where each stop stands on the way, in parts of its box, and the drawing over it. */
+const at: [PageId, keyof typeof CUT, number, number][] = [
+  ['tutContinent', 'peak-2', 11, 74],
+  ['tutTown', 'town-1', 29, 34],
+  ['tutDrawn', 'dragon-1', 45.5, 78],
+  ['tutFog', 'watch-1', 61, 36],
+  ['tutHeightmap', 'mesa-1', 76, 80],
+  ['guide', 'capital-1', 90, 40],
+];
+const H = bare ? 'h2' : 'h3';
+---
+
+<section class="field f-paper way" id="way">
+  {
+    !bare && (
+      <div class="say">
+        <h2>{T.h2}</h2>
+        <div>
+          <p class="lead">{T.lead}</p>
+          <p>
+            <a class="more" href={routeIn('guides', lang)}>{T.all}</a>
+          </p>
+        </div>
+      </div>
+    )
+  }
+  <div class="road">
+    <svg viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-120 520 C 0 470, 60 440, 132 414 S 270 260, 348 190 S 470 420, 546 437 S 660 250, 732 202 S 850 430, 912 448 S 1020 290, 1080 224 S 1230 120, 1340 60"></path>
+    </svg>
+    <ol>
+      {
+        at.map(([page, cut, x, y]) => (
+          <li style={`--x:${x}%;--y:${y}%`}>
+            <Image src={CUT[cut]} alt="" width={Math.round(CUT[cut].width / 1.6)} densities={[1, 1.6]} loading="lazy" />
+            <H>
+              <a href={routeIn(page, lang)}>{T.stops[page as keyof typeof T.stops][0]}</a>
+            </H>
+            <p>{T.stops[page as keyof typeof T.stops][1]}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .way {
+    overflow: clip;
+  }
+  .road {
+    position: relative;
+    height: clamp(600px, 50vw, 860px);
+    margin-top: clamp(10px, 3vw, 50px);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: var(--rust);
+    stroke-width: 6;
+    stroke-dasharray: 20 15;
+    vector-effect: non-scaling-stroke;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: min(15.5vw, 250px);
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  li::before {
+    content: '';
+    width: 26px;
+    height: 26px;
+    margin-top: -13px;
+    border-radius: 50%;
+    background: var(--rust);
+    box-shadow: 0 0 0 6px var(--paper);
+  }
+  li :global(img) {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    translate: -50% 0;
+    width: auto;
+    height: clamp(92px, 9.4vw, 158px);
+    max-width: none;
+    transform-origin: 50% 100%;
+    transition: rotate 0.5s var(--ease), scale 0.5s var(--ease);
+  }
+  li:hover :global(img) {
+    rotate: -3deg;
+    scale: 1.08;
+  }
+  h2,
+  h3 {
+    margin-top: 16px;
+    font-size: clamp(1.25rem, 1.65vw, 1.75rem);
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+  }
+  .say h2 {
+    margin: 0;
+    font-size: clamp(2.4rem, 5.6vw, 6rem);
+    line-height: 0.94;
+  }
+  li a {
+    color: var(--head);
+    text-decoration: none;
+  }
+  li a::after {
+    content: '';
+    position: absolute;
+    inset: -150px 0 0;
+  }
+  li:hover a {
+    color: var(--rust);
+  }
+  /* (the road does not run through the words) */
+  li h2,
+  li h3,
+  li p {
+    position: relative;
+    z-index: 1;
+    padding-inline: 8px;
+    background: var(--paper);
+  }
+  li a::after {
+    z-index: 2;
+  }
+  li p {
+    margin: 0;
+    padding-block: 6px 4px;
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  @media (max-width: 860px) {
+    .road {
+      height: auto;
+      margin-top: 36px;
+    }
+    svg {
+      display: none;
+    }
+    ol {
+      border-left: 5px dashed var(--rust);
+      margin-left: 12px;
+    }
+    li {
+      position: relative;
+      left: 0;
+      top: 0;
+      translate: none;
+      width: auto;
+      justify-items: start;
+      align-items: center;
+      text-align: left;
+      grid-template-columns: 96px 1fr;
+      column-gap: 18px;
+      padding: 14px 0 14px 28px;
+    }
+    li::before {
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      margin: -13px 0 0;
+    }
+    li :global(img) {
+      position: static;
+      translate: none;
+      grid-row: span 2;
+      width: 96px;
+      height: 84px;
+      object-fit: contain;
+    }
+    h2,
+    h3 {
+      margin: 0;
+      align-self: end;
+      font-size: 1.4rem;
+    }
+    li p {
+      align-self: start;
+      margin-top: 2px;
+    }
+    li a::after {
+      inset: 0;
+    }
+  }
+</style>

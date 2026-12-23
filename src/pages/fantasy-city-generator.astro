@@ -1,9 +1,11 @@
 ---
-import Article from '../layouts/Article.astro';
+import Act from '../components/Act.astro';
 import Questions from '../components/Questions.astro';
-import Shot from '../components/Shot.astro';
+import Steps from '../components/Steps.astro';
+import Terms from '../components/Terms.astro';
+import Article from '../layouts/Article.astro';
 import { EDITOR, routeIn } from '../i18n';
-import { IMG } from '../images';
+import { ART, PEOPLE, SCREEN } from '../images';
 import { faqSchema } from '../schema';
 
 const faq: [string, string][] = [
@@ -11,6 +13,7 @@ const faq: [string, string][] = [
   ['How large a city can it make?', 'A village, a market town of some 400 buildings, a city of about a thousand, or a great city of two thousand and more, with the fields and farms around it.'],
   ['Can I edit the city it makes?', 'Yes. Every house, wall, gate, plot and street can be moved, changed or removed, and there are more than 200 kinds of buildings, walls and fences to add.'],
   ['Can I put the city on my own map?', 'Yes, that is the point of it. The city is built on your world map, on the ground that is there. Pick one of the sites offered, click your own, or draw the ground it should stand on.'],
+  ['Can I see the city in 3D?', 'Yes. Enter a place on a world map and press 3D: circle over the roofs, walk the streets or fly, in the morning, by day, at the golden hour or at dusk. It is an early look, and drawn maps do not have it.'],
   ['Can I use it for battle maps?', 'You can fight in the streets of a town or on a battlefield of its own, with the camps of two armies. There is no square or hex grid, there are no tokens, and buildings have no interiors.'],
 ];
 ---
@@ -23,60 +26,120 @@ const faq: [string, string][] = [
   h1="Fantasy city, town and village generator"
   crumb="Fantasy city generator"
   schema={[faqSchema(faq)]}
+  tone="f-rust"
+  cut={[['town-1', 0.8], ['capital-1', 1.15], ['windmill-1', 0.62]]}
+  art={ART.square}
+  alt="A generated city in Loremapper in 3D at the golden hour: a church with lit windows by the market square, tiled roofs and the town wall"
+  caption="The market square of a generated city, seen in 3D from inside the editor."
+  focus="60% 60%"
+  next={[['tutTown', 'Build a town and walk it, step by step'], ['generator', 'Generate the world around it'], ['vsWatabou', 'Loremapper and Watabou’s generator'], ['dnd', 'Maps for D&D']]}
 >
-  <p class="lead">
-    Loremapper generates medieval cities, towns and villages where they belong: on the map of your world. Zoom in from the continent, choose a site, look at the
-    plan and build it. Then walk its streets and change it house by house. It is free and runs in the browser.
-  </p>
-  <Shot first img={IMG.cityStreet} alt="A market square in a generated fantasy city in Loremapper: a church, a market hall, stalls and rows of houses in 2.5D" caption="The market square of a generated city, as the editor shows it." />
+  <Fragment slot="lead">
+    <p>
+      Loremapper generates medieval cities, towns and villages where they belong: on the map of your world. Zoom in from the continent, choose a site, look at the plan and
+      build it. Then walk its streets and change it house by house. It is free and runs in the browser.
+    </p>
+  </Fragment>
 
-  <h2>One map, from the region to the street</h2>
-  <p>
-    Most city generators give you a city on an empty sheet. Here the city stands on the same map as the mountains and the sea, so its river comes from
-    somewhere and its roads lead to the next town. You do not keep a file for each scale: you zoom.
-  </p>
-  <Shot img={IMG.cityZoom} alt="One Loremapper map at three scales: a wooded coast with a town on a river, the walled city with its fields, and its market square" caption="One map at three scales: the region, the city with its fields, the square in the middle of it." />
+  <Act
+    h2="One map, from the region to the street"
+    tone="f-night"
+    img={ART.ashford}
+    alt="A walled city on a river on a Loremapper world map, with its fields, farms and suburbs around it"
+    caption="The same map as the mountains and the sea. Keep zooming."
+  >
+    <p>
+      Most city generators give you a city on an empty sheet. Here the city stands on the same map as the mountains and the sea, so its river comes from somewhere and its roads
+      lead to the next town. You do not keep a file for each scale: you zoom.
+    </p>
+    <Terms
+      slot="more"
+      items={[
+        ['Villages', 'Houses along a street or round a green, a plot behind each house and common fields about them.'],
+        ['Towns and cities', 'Three sizes, from some 400 buildings to two thousand and more: a market square, streets in blocks, quarters, churches or mosques, suburbs.'],
+        ['Walls', 'They follow the ground, with towers and gates where the roads enter. A great city has two rings.'],
+        ['Water', 'A town by the sea gets a harbour with quays and piers. A town on a river can stand on both banks, joined by a bridge.'],
+        ['What stands alone', 'A castle with its hamlet, a fort, a monastery, a farm, a nomad aul, a khan’s court, the camps of two armies.'],
+        ['Peoples', 'Architecture of several traditions: temperate, desert, highland, warm coast, steppe, northern, Slavic and East Asian.'],
+      ]}
+    />
+  </Act>
 
-  <h2>What it builds</h2>
-  <table class="facts">
-    <tbody>
-      <tr><th>Villages</th><td>Houses along a street or round a green, a plot behind each house and common fields about them.</td></tr>
-      <tr><th>Towns and cities</th><td>Three sizes, from some 400 buildings to two thousand and more: a market square, streets in blocks, quarters, churches or mosques, suburbs.</td></tr>
-      <tr><th>Walls</th><td>They follow the ground, with towers and gates where the roads enter. A great city has two rings.</td></tr>
-      <tr><th>Water</th><td>A town by the sea gets a harbour with quays and piers. A town on a river can stand on both banks, joined by a bridge.</td></tr>
-      <tr><th>What stands alone</th><td>A castle with its hamlet, a fort, a monastery, a farm, a nomad aul, a khan’s court, the camps of two armies.</td></tr>
-      <tr><th>Peoples</th><td>Architecture of several traditions: temperate, desert, highland, warm coast, steppe, northern, Slavic and East Asian.</td></tr>
-    </tbody>
-  </table>
-  <Shot img={IMG.peoples} alt="Four settlements generated in Loremapper: a coastal town, a desert city, a highland town and a nomad court of round tents" caption="Four peoples, four ways to build." />
+  <Act
+    h2="Then go in and walk it"
+    tone="f-amber"
+    lay="left"
+    img={ART.street}
+    alt="Looking over the roofs of a generated city in Loremapper at sunset, with the sea behind the town wall"
+    caption="Golden hour over the roofs."
+    focus="40% 60%"
+  >
+    <p>
+      Press <b>3D</b> inside a place, and the plan stands up: timber houses, stone churches, walls with their towers. Circle over it, fly, or go down and walk the street
+      at the height of a passer-by. Morning, day, golden hour and dusk are a click apart; at dusk the windows are lit.
+    </p>
+    <p>This is an early look at the 3D view, and it is there on world maps.</p>
+  </Act>
 
-  <h2>How to generate a city</h2>
-  <ol class="steps">
-    <li><a href={EDITOR}>Open the editor</a> and make or open a world map.</li>
-    <li>Choose <b>Places → New place</b> and click the land where the city should be. Press <b>Enter</b> in the bar that appears.</li>
-    <li>Choose a town and its size, and press <b>Generate a town</b>. The best sites are offered; take one, or click your own.</li>
-    <li>Look at the plan. Press <b>Another plan</b> until you like it, then <b>Build it</b>.</li>
-    <li>Change what you want with the Building tool, and export the view as a picture.</li>
-  </ol>
-  <p>
-    If you have a shape in mind, draw the ground the town should fill and mark its centre, citadel, harbour and wall. To settle a whole country, drag a
-    frame over it with <b>A settled land</b>: towns, villages, castles and farms are placed and joined by roads.
-  </p>
-  <Shot img={IMG.village} alt="A village generated in Loremapper: houses with gardens along one road, a church and striped fields by a lake" caption="A village on its road, with its gardens and fields." />
+  <Act
+    h2="Eight peoples, eight ways to build"
+    tone="f-moss"
+    img={PEOPLE.desert}
+    alt="A desert town generated in Loremapper: flat roofs, inner courts and domes"
+    caption="A desert town: flat roofs, inner courts, blue domes."
+    focus="50% 45%"
+  >
+    <p>
+      A desert town turns its back to the street and lives round its courts. A nomad camp stands in rings. A northern village is long houses under turf. Take the people of the
+      land or choose another, and the whole town is built their way.
+    </p>
+  </Act>
 
-  <h2>Battlefields on the same map</h2>
-  <p>
-    Mark a place as a battle site, shape its hills and hollows, and press <b>Generate two camps</b>. Two armies pitch their tents with a field of some
-    600 m between them: rows of tents, the commander’s pavilion, horse lines, wagons and stakes. Or let the fight break out in the streets of a town.
-    There is no combat grid, so put one over the exported picture in your virtual tabletop.
-  </p>
-  <Shot img={IMG.camps} alt="The camps of two armies generated in Loremapper: rows of tents, a red pavilion in one and a blue one in the other, horse pens and stakes" caption="The camps of two armies." />
+  <Act h2="How to generate a city" tone="f-paper">
+    <Steps
+      steps={[
+        `<a href="${EDITOR}">Open the editor</a> and make or open a world map.`,
+        'Choose <b>Places → New place</b> and click the land where the city should be. Press <b>Enter</b> in the bar that appears.',
+        'Choose a town and its size, and press <b>Generate</b>. The best sites are offered; take one, or click your own.',
+        'Look at the plan. Press <b>Another plan</b> until you like it, then <b>Build</b>.',
+        'Change what you want with the Building tool, and export the view as a picture.',
+      ]}
+    />
+    <p style="margin-top: 26px">
+      <a class="more" href={routeIn('tutTown', 'en')}>The same with a picture at every step</a>
+    </p>
+  </Act>
 
-  <h2>Questions</h2>
-  <Questions faq={faq} />
+  <Act
+    h2="Have a shape in mind? Draw it."
+    tone="f-sea"
+    lay="right"
+    img={SCREEN.village}
+    alt="A village generated in Loremapper: houses with gardens along one road, a church and striped fields by a lake"
+    caption="A village on its road, with its gardens and fields."
+  >
+    <p>
+      Draw the ground the town should fill and mark its centre, citadel, harbour and wall: the streets will find their way inside it. To settle a whole country, drag a frame over
+      it with <b>A settled land</b>: towns, villages, castles and farms are placed and joined by roads.
+    </p>
+  </Act>
 
-  <p>
-    See also: <a href={routeIn('vsWatabou', 'en')}>Loremapper and Watabou’s generator</a> · <a href={routeIn('generator', 'en')}>the world generator</a> ·
-    <a href={routeIn('dnd', 'en')}>maps for D&amp;D</a> · <a href={routeIn('facts', 'en')}>all facts</a>
-  </p>
+  <Act
+    h2="Battlefields on the same map"
+    tone="f-night"
+    img={SCREEN.camps}
+    alt="The camps of two armies generated in Loremapper: rows of tents, a red pavilion in one and a blue one in the other, horse pens and stakes"
+    caption="The camps of two armies."
+  >
+    <p>
+      Mark a place as a battle site, shape its hills and hollows, and press <b>Generate two camps</b>. Two armies pitch their tents with a field of some 600 m between them: rows of
+      tents, the commander’s pavilion, horse lines, wagons and stakes. Or let the fight break out in the streets of a town. There is no combat grid, so put one over the exported
+      picture in your virtual tabletop.
+    </p>
+  </Act>
+
+  <Act h2="Questions" tone="f-paper">
+    <Questions faq={faq} />
+    <p style="margin-top: 26px"><a class="more" href={routeIn('facts', 'en')}>All the facts, with numbers</a></p>
+  </Act>
 </Article>

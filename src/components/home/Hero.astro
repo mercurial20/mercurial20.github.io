@@ -1,0 +1,242 @@
+---
+import sheet from '../../assets/atlas/cutouts.webp?url';
+import sheetSmall from '../../assets/atlas/cutouts-small.webp?url';
+import { EDITOR, UI, type Lang } from '../../i18n';
+import { WORLDS } from '../../scripts/world';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = UI[lang];
+const T =
+  lang === 'en'
+    ? {
+        h1: 'A fantasy map generator you can walk into',
+        lead: 'Loremapper makes whole worlds in your browser, from mountain ranges down to the houses on a street. Free and open source.',
+        name: 'Name a world, and it rises',
+        other: 'Another',
+        hint: 'Now drag across the sea',
+        done: 'That land is yours now',
+        view: 'A paper map of a made-up world: mountains, woods, towns and ships stand on it as cut-outs. The world is made from the name you type.',
+      }
+    : {
+        h1: 'Генератор фэнтези-карт, в который можно войти',
+        lead: 'Loremapper создаёт целые миры прямо в браузере: от горных хребтов до домов на улице. Бесплатно и с открытым кодом.',
+        name: 'Назовите мир, и он поднимется',
+        other: 'Другой',
+        hint: 'А теперь проведите по морю',
+        done: 'Эта земля теперь ваша',
+        view: 'Бумажная карта выдуманного мира: горы, леса, города и корабли стоят на ней вырезанными фигурками. Мир рождается из имени, которое вы впишете.',
+      };
+---
+
+<section class="hero" id="hero" data-sheet={sheet} data-small={sheetSmall} data-worlds={JSON.stringify(WORLDS[lang])}>
+  <canvas role="img" aria-label={T.view}></canvas>
+  <div class="words">
+    <h1>{T.h1}</h1>
+    <div class="row">
+      <p class="lead">{T.lead}</p>
+      <form>
+        <label for="world">{T.name}</label>
+        <div class="line">
+          <input id="world" name="world" value={WORLDS[lang][0]} maxlength="22" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+          <button type="button" class="other">{T.other}</button>
+        </div>
+      </form>
+      <a class="btn" href={EDITOR}>{ui.open}</a>
+    </div>
+  </div>
+  <p class="hint" data-done={T.done} aria-hidden="true">{T.hint}</p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: max(100svh, 640px);
+    overflow: hidden;
+    background:
+      radial-gradient(110% 34% at 50% 41%, rgba(230, 169, 79, 0.5), rgba(230, 169, 79, 0.14) 48%, transparent 74%),
+      linear-gradient(#0d0f13 0%, #131418 24%, #33261b 41%, #2a211a 50%, #12324f 70%);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    /* (a finger still scrolls the page; across, it draws) */
+    touch-action: pan-y;
+    cursor: crosshair;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+  .hero.ready canvas {
+    opacity: 1;
+  }
+  .words {
+    position: relative;
+    padding: clamp(74px, 10vh, 112px) var(--side) 0;
+    pointer-events: none;
+  }
+  .words :global(a),
+  .words form {
+    pointer-events: auto;
+  }
+  h1 {
+    max-width: 12em;
+    font-size: clamp(2.7rem, min(7.5vw, 12.4vh), 8.6rem);
+    text-shadow: 0 2px 40px rgba(13, 15, 19, 0.55);
+  }
+  :global(.lang-ru) h1 {
+    max-width: 13.4em;
+    font-size: clamp(2.3rem, min(6.5vw, 11.4vh), 7.6rem);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 22px clamp(24px, 3.4vw, 60px);
+    margin-top: clamp(16px, 2.4vh, 28px);
+  }
+  .lead {
+    flex: 0 1 27em;
+    margin: 0;
+    color: #efe6d2;
+    font-size: clamp(1.1rem, 1.25vw, 1.35rem);
+    text-shadow: 0 1px 14px rgba(13, 15, 19, 0.9);
+  }
+  form {
+    display: grid;
+    gap: 6px;
+  }
+  label {
+    color: var(--amber-2);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-shadow: 0 1px 14px rgba(13, 15, 19, 0.9);
+  }
+  .line {
+    display: flex;
+    background: rgba(17, 19, 23, 0.82);
+    border-bottom: 3px solid var(--amber);
+  }
+  input {
+    width: min(12em, 52vw);
+    padding: 6px 12px 7px;
+    border: 0;
+    background: none;
+    color: var(--parchment);
+    font: 800 1.55rem/1.2 var(--display);
+    outline: none;
+  }
+  .line:focus-within {
+    background: rgba(17, 19, 23, 0.96);
+    outline: 3px solid var(--amber);
+    outline-offset: 3px;
+  }
+  .other {
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: var(--amber-2);
+    font: 700 1rem/1 var(--sans);
+    cursor: pointer;
+  }
+  .other:hover {
+    color: #fff;
+  }
+  .hint {
+    position: absolute;
+    right: var(--side);
+    bottom: 96px;
+    margin: 0;
+    color: var(--parchment);
+    font: 700 1.1rem/1.3 var(--sans);
+    text-shadow: 0 1px 10px rgba(13, 15, 19, 0.95);
+    opacity: 0;
+    transition: opacity 0.6s;
+    pointer-events: none;
+  }
+  .ready .hint {
+    opacity: 1;
+  }
+  /* (the dock has the same button there) */
+  @media (max-width: 760px) {
+    .btn {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .hero {
+      height: max(100svh, 700px);
+    }
+    .row {
+      gap: 16px;
+    }
+    form {
+      width: 100%;
+    }
+    input {
+      flex: 1;
+      width: 0;
+    }
+    .hint {
+      left: var(--side);
+      right: var(--side);
+      text-align: center;
+      bottom: 92px;
+    }
+  }
+</style>
+
+<script>
+  const hero = document.getElementById('hero')!;
+  const canvas = hero.querySelector('canvas')!;
+  const field = hero.querySelector('input')!;
+  const hint = hero.querySelector<HTMLElement>('.hint')!;
+  const worlds: string[] = JSON.parse(hero.dataset.worlds!);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the dock keeps its own button back while the page's opening shows one
+  new IntersectionObserver(([e]) => document.getElementById('dock')!.classList.toggle('quiet', e.isIntersecting), { rootMargin: '-86% 0px 0px 0px' }).observe(hero);
+
+  const start = async () => {
+    const { openAtlas } = await import('../../scripts/atlas');
+    try {
+      const atlas = await openAtlas(canvas, {
+        sheet: Math.min(innerWidth, innerHeight) < 600 ? hero.dataset.small! : hero.dataset.sheet!,
+        lang: document.documentElement.lang,
+        world: field.value,
+        calm,
+        onRaise: () => (hint.textContent = hint.dataset.done!),
+      });
+      hero.classList.add('ready');
+      let wait = 0;
+      const name = (w: string) => {
+        clearTimeout(wait);
+        wait = window.setTimeout(() => {
+          atlas.name(w);
+          dispatchEvent(new CustomEvent('world', { detail: w }));
+        }, 260);
+      };
+      field.addEventListener('input', () => field.value.trim() && name(field.value));
+      hero.querySelector('form')!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        field.blur();
+      });
+      let i = 0;
+      hero.querySelector('.other')!.addEventListener('click', () => {
+        i = (i + 1) % worlds.length;
+        field.value = worlds[i];
+        name(field.value);
+      });
+    } catch (e) {
+      // (without WebGL the page keeps its words over the evening sky)
+      console.warn('The map could not be drawn', e);
+    }
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 600 });
+  else setTimeout(start, 80);
+</script>

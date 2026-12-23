@@ -1,150 +1,52 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { IMG } from '../images';
-import { dateIn, LATEST } from '../changelog';
 import { FAQ } from '../facts';
-import { EDITOR, routeIn, SITE, UI, type Lang } from '../i18n';
+import { SITE, type Lang } from '../i18n';
 import { appSchema, faqSchema } from '../schema';
+import Dive from './home/Dive.astro';
+import Earth from './home/Earth.astro';
+import Fog from './home/Fog.astro';
+import Free from './home/Free.astro';
+import Hero from './home/Hero.astro';
+import Styles from './home/Styles.astro';
+import Take from './home/Take.astro';
+import Town from './home/Town.astro';
+import Way from './home/Way.astro';
+import Worlds from './home/Worlds.astro';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const ui = UI[lang];
-const en = lang === 'en';
 
-const T = en
-  ? {
-      title: 'Free Fantasy Map Generator: Worlds, Cities, Drawn Maps | Loremapper',
-      description: 'Free, open-source fantasy map generator and editor in your browser: worlds with real terrain, cities and villages with streets, hand-painted maps, fog of war for D&D. No account.',
-      h1: 'Free fantasy map generator and editor',
-      lead: 'Loremapper is a free, open-source fantasy map maker that runs in your browser, on a computer, a tablet or a phone. Generate a continent or a whole planet, then zoom in to a town and see its streets and houses. Or paint a map by hand, with forests, mountains and monsters. Everything can be changed.',
-      more: 'How the generator works',
-      whyH: 'Why Loremapper',
-      features: [
-        { img: IMG.generate, h: 'A world that makes sense', p: 'Ranges rise where plates collide, rivers run downhill to the sea, and deserts lie in the rain shadow of mountains. Every point has a height in metres, to sculpt with brushes.', href: routeIn('generator', lang) },
-        { img: IMG.citySquare, h: 'Cities and villages', p: 'Streets, walls, harbours and fields, laid out where the land suits them. See the plan first, then change the town house by house.', href: routeIn('cities', lang) },
-        { img: IMG.drawn, h: 'Maps painted by hand', p: 'Lay land and forests with a brush and set mountains, ships and monsters as drawings. Or have a drawn world generated and change what you like.', href: routeIn('drawn', lang) },
-        { img: IMG.peopled, h: 'Realms and roads', p: 'Let the generator part the land into realms with capitals, towns and castles, or draw the borders, rivers and roads yourself.', href: routeIn('generator', lang) },
-        { img: IMG.real, h: 'The real Earth to start from', p: 'Fourteen regions, from Europe to Oceania, with their true heights, seas and rivers. No towns or borders: the history is yours.', href: routeIn('real', lang) },
-        { img: IMG.secrets, h: 'Secrets and fog of war', p: 'Hide unexplored lands and mark what only you should know. The players get a picture without either.', href: routeIn('dnd', lang) },
-      ],
-      stepsH: 'From nothing to a map in three steps',
-      steps: [
-        'Open the editor and choose a planet, a flat map of any size, a region of the real Earth or a drawn map.',
-        'Generate a world from a seed, or start from an empty ocean and raise land with a brush.',
-        'Build towns, draw borders and roads, name places, then export a picture or keep editing.',
-      ],
-      faqH: 'Questions',
-      version: 'Latest version:',
-      allFacts: 'All facts: features, limits and export formats',
-      faq: FAQ.en.slice(0, 6),
-      bandH: 'Make your first map now',
-      bandP: 'Free, in the browser on a computer, a tablet or a phone, nothing to install.',
-    }
-  : {
-      title: 'Генератор фэнтези-карт: миры, города, рисованные карты | Loremapper',
-      description: 'Бесплатный генератор и редактор фэнтези-карт в браузере: миры с настоящим рельефом, города и деревни с улицами, рисованные карты, туман войны для D&D. Без регистрации.',
-      h1: 'Бесплатный генератор и редактор фэнтези-карт',
-      lead: 'Loremapper — бесплатный редактор фэнтези-карт с открытым кодом, который работает прямо в браузере: на компьютере, планшете и телефоне. Создайте материк или целую планету, а потом приблизьтесь к городу и рассмотрите его улицы. Или нарисуйте карту кистью, с лесами, горами и чудовищами. Изменить можно всё.',
-      more: 'Как работает генератор',
-      whyH: 'Почему Loremapper',
-      features: [
-        { img: IMG.generate, h: 'Мир, в который веришь', p: 'Хребты поднимаются там, где сталкиваются плиты, реки текут под уклон к морю, пустыни лежат в дождевой тени гор. У каждой точки есть высота в метрах, рельеф можно лепить кистями.', href: routeIn('generator', lang) },
-        { img: IMG.citySquare, h: 'Города и деревни', p: 'Улицы, стены, гавани и поля стоят там, где это позволяет земля. Сначала вы видите план, а потом меняете город дом за домом.', href: routeIn('cities', lang) },
-        { img: IMG.drawn, h: 'Рисованные карты', p: 'Суша и леса кладутся кистью, горы, корабли и чудовища ставятся рисунками. Можно сгенерировать рисованный мир и поправить его.', href: routeIn('drawn', lang) },
-        { img: IMG.peopled, h: 'Государства и дороги', p: 'Генератор разделит землю на государства со столицами, городами и замками. Границы, реки и дороги можно провести и самому.', href: routeIn('generator', lang) },
-        { img: IMG.real, h: 'Настоящая Земля как основа', p: 'Четырнадцать регионов, от Европы до Океании, с настоящими высотами, морями и реками. Городов и границ нет: историю придумываете вы.', href: routeIn('real', lang) },
-        { img: IMG.secrets, h: 'Секреты и туман войны', p: 'Спрячьте неразведанные земли и отметьте то, что знаете только вы. На картинке для игроков не будет ни того, ни другого.', href: routeIn('dnd', lang) },
-      ],
-      stepsH: 'От пустого листа до карты за три шага',
-      steps: [
-        'Откройте редактор и выберите планету, плоскую карту любого размера, регион настоящей Земли или рисованную карту.',
-        'Сгенерируйте мир по сиду или начните с пустого океана и поднимите сушу кистью.',
-        'Постройте города, нарисуйте границы и дороги, подпишите места. Выгрузите картинку или продолжайте работу.',
-      ],
-      faqH: 'Вопросы',
-      version: 'Последняя версия:',
-      allFacts: 'Все факты: возможности, ограничения, форматы экспорта',
-      faq: FAQ.ru.slice(0, 6),
-      bandH: 'Сделайте первую карту прямо сейчас',
-      bandP: 'Бесплатно, в браузере на компьютере, планшете или телефоне, ничего не нужно устанавливать.',
-    };
+const T =
+  lang === 'en'
+    ? {
+        title: 'Free Fantasy Map Generator: Worlds, Cities, Drawn Maps | Loremapper',
+        description: 'Free, open-source fantasy map generator and editor in your browser: worlds with real terrain, cities and villages with streets, hand-painted maps, fog of war for D&D. No account.',
+      }
+    : {
+        title: 'Генератор фэнтези-карт: миры, города, рисованные карты | Loremapper',
+        description: 'Бесплатный генератор и редактор фэнтези-карт в браузере: миры с настоящим рельефом, города и деревни с улицами, рисованные карты, туман войны для D&D. Без регистрации.',
+      };
+const faq = FAQ[lang].slice(0, 6);
 
 const schema = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Loremapper', alternateName: ['Lore Mapper', 'Loremapper fantasy map generator'], url: SITE + '/', inLanguage: ['en', 'ru'] },
   appSchema(lang),
-  faqSchema(T.faq),
+  faqSchema(faq),
 ];
 ---
 
 <Base lang={lang} page="home" title={T.title} description={T.description} schema={schema}>
-  <section class="hero">
-    <div>
-      <h1>{T.h1}</h1>
-      <p class="lead">{T.lead}</p>
-      <div class="cta">
-        <a class="btn primary big" href={EDITOR}>{ui.open}</a>
-        <a class="btn big" href={routeIn('generator', lang)}>{T.more}</a>
-      </div>
-      <p class="badges">{ui.free} · <a href={routeIn('guides', lang)}>{ui.nav.guides}</a> · <a href={routeIn('compare', lang)}>{ui.nav.compare}</a></p>
-      <p class="badges">
-        {T.version} <a href={routeIn('releases', 'en')}>{LATEST.version}</a>, {dateIn(LATEST.date, lang)}
-      </p>
-    </div>
-    <figure>
-      <Image class="shot" src={IMG.hero} alt={en ? 'A fantasy kingdom made in Loremapper: mountains, forests, rivers, castles and a dashed border' : 'Фэнтези-королевство, сделанное в Loremapper: горы, леса, реки, замки и пунктирная граница'} width={1200} widths={[640, 1200]} sizes="(max-width: 860px) 100vw, 600px" loading="eager" />
-    </figure>
-  </section>
-
-  <h2>{T.whyH}</h2>
-  <div class="grid">
-    {
-      T.features.map((f) => (
-        <article class="card">
-          <Image src={f.img} alt={f.h} width={720} widths={[420, 720]} sizes="(max-width: 860px) 100vw, 360px" />
-          <div>
-            <h3>
-              <a href={f.href}>{f.h}</a>
-            </h3>
-            <p>{f.p}</p>
-          </div>
-        </article>
-      ))
-    }
-  </div>
-
-  <h2>{T.stepsH}</h2>
-  <div class="hero" style="padding-top: 0">
-    <ol class="steps">
-      {T.steps.map((s) => <li>{s}</li>)}
-    </ol>
-    <figure>
-      <img class="shot" src={IMG.sculpting.src} width={IMG.sculpting.width} height={IMG.sculpting.height} loading="lazy" alt={en ? 'Raising an island from the ocean, building a mountain range, painting a forest and drawing a river in Loremapper' : 'Остров поднимается из океана, появляется хребет, лес и река — работа в Loremapper'} />
-      <figcaption>{en ? 'About 30 seconds of real editing.' : 'Около 30 секунд настоящей работы.'}</figcaption>
-    </figure>
-  </div>
-
-  <h2>{T.faqH}</h2>
-  {
-    T.faq.map(([q, a]) => (
-      <details>
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
-    ))
-  }
-
-  <p>
-    <a href={routeIn('facts', lang)}>{T.allFacts}</a>
-  </p>
-
-  <section class="band">
-    <div>
-      <h2>{T.bandH}</h2>
-      <p>{T.bandP}</p>
-    </div>
-    <a class="btn primary big" href={EDITOR}>{ui.open}</a>
-  </section>
+  <Hero lang={lang} />
+  <Dive lang={lang} />
+  <Town lang={lang} />
+  <Earth lang={lang} />
+  <Fog lang={lang} />
+  <Worlds lang={lang} />
+  <Styles lang={lang} />
+  <Take lang={lang} />
+  <Way lang={lang} />
+  <Free lang={lang} faq={faq} />
 </Base>

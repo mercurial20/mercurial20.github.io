@@ -1,0 +1,175 @@
+---
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pic = import.meta.glob<string>('../../assets/styles/*.webp', { query: '?url', import: 'default', eager: true });
+const url = (id: string) => pic[`../../assets/styles/${id}.webp`];
+const T =
+  lang === 'en'
+    ? {
+        h2: 'Eight looks, one map',
+        lead: 'Nothing is redrawn and nothing is lost. The same coast goes from an old engraving to pixel art in one click, for as long as you keep changing your mind.',
+        list: { parchment: 'Parchment', atlas: 'Atlas', relief: 'Relief', antique: 'Antique', anime: 'Anime', political: 'Political', strategy: 'Strategy', pixel: 'Pixel' },
+        alt: (style: string) => `The same land in the ${style} style`,
+      }
+    : {
+        h2: 'Восемь обликов одной карты',
+        lead: 'Ничего не перерисовывается и ничего не теряется. Тот же берег одним нажатием становится старинной гравюрой или пиксельной игрой, и так сколько угодно раз.',
+        list: { parchment: 'Пергамент', atlas: 'Атлас', relief: 'Рельеф', antique: 'Старинный', anime: 'Аниме', political: 'Политический', strategy: 'Стратегия', pixel: 'Пиксельный' },
+        alt: (style: string) => `Та же земля, стиль «${style}»`,
+      };
+const ids = Object.keys(T.list) as (keyof typeof T.list)[];
+---
+
+<section class="f-night" id="styles">
+  <div class="field tight f-night">
+    <div class="say">
+      <h2>{T.h2}</h2>
+      <p class="lead">{T.lead}</p>
+    </div>
+  </div>
+  <div class="strips" style={`--n:${ids.length}`}>
+    {
+      ids.map((id, i) => (
+        <button type="button" style={`--i:${i}`} aria-pressed="false">
+          <img src={url(id)} alt={T.alt(T.list[id])} width="1700" height="1206" loading="lazy" decoding="async" />
+          <span>{T.list[id]}</span>
+        </button>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .strips {
+    position: relative;
+    display: flex;
+    height: min(86svh, 64vw);
+    min-height: 420px;
+    overflow: hidden;
+  }
+  button {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-right: 2px solid #111317;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+    transition: flex-grow 0.7s var(--ease);
+  }
+  button:last-child {
+    border: 0;
+  }
+  /* the picture lies still in the window, and the strip opens over it */
+  img {
+    position: absolute;
+    top: 0;
+    left: calc(var(--left, 0) * -1px);
+    width: calc(var(--w, 1440) * 1px);
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  span {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    translate: -50% 0;
+    padding: 5px 12px 6px;
+    background: #111317;
+    color: var(--parchment);
+    font: 700 1.05rem/1.2 var(--sans);
+    white-space: nowrap;
+  }
+  button:hover span,
+  button[aria-pressed='true'] span {
+    background: var(--amber);
+    color: #23170a;
+  }
+  @media (hover: hover) {
+    .strips:not(:has([aria-pressed='true'])) button:hover {
+      flex-grow: 4.2;
+    }
+  }
+  button[aria-pressed='true'] {
+    flex-grow: 5.5;
+  }
+  button:focus-visible {
+    outline-offset: -4px;
+  }
+  @media (max-width: 1100px) {
+    span {
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      padding: 12px 5px;
+    }
+  }
+  @media (max-width: 760px) {
+    .strips {
+      height: 92svh;
+      flex-direction: column;
+    }
+    button {
+      border-right: 0;
+      border-bottom: 2px solid #111317;
+    }
+    img {
+      left: 0;
+      top: calc(var(--top, 0) * -1px);
+      width: 100%;
+      height: calc(var(--h, 700) * 1px);
+      object-position: 62% 50%;
+    }
+    span {
+      writing-mode: horizontal-tb;
+      rotate: none;
+      left: var(--side);
+      bottom: 10px;
+      translate: none;
+      padding: 3px 9px 4px;
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('#styles .strips')!;
+  const strips = [...box.querySelectorAll<HTMLButtonElement>('button')];
+  const pics = strips.map((s) => s.querySelector('img')!);
+  // each picture is held to the window and not to its strip, however wide the strip is
+  let left = 0;
+  const lay = () => {
+    const b = box.getBoundingClientRect();
+    box.style.setProperty('--w', String(b.width));
+    box.style.setProperty('--h', String(b.height));
+    strips.forEach((s, i) => {
+      pics[i].style.setProperty('--left', String(s.offsetLeft));
+      pics[i].style.setProperty('--top', String(s.offsetTop));
+    });
+  };
+  const follow = () => {
+    lay();
+    if (performance.now() < left) requestAnimationFrame(follow);
+  };
+  const move = () => {
+    const still = performance.now() >= left;
+    left = performance.now() + 900;
+    if (still) requestAnimationFrame(follow);
+  };
+  for (const s of strips) {
+    s.addEventListener('pointerenter', move);
+    s.addEventListener('pointerleave', move);
+    s.addEventListener('click', () => {
+      const on = s.getAttribute('aria-pressed') !== 'true';
+      strips.forEach((o) => o.setAttribute('aria-pressed', String(o === s && on)));
+      move();
+    });
+  }
+  new ResizeObserver(lay).observe(box);
+</script>

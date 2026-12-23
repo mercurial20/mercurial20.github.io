@@ -47,6 +47,8 @@ ${list(SUITS.en.no)}
 
 - [How to make a fantasy map](${url('guide')}): seven design steps to a believable map
 - [Generate a fantasy continent](${url('tutContinent')}): from map size to seed and variants
+- [Build a fantasy town](${url('tutTown')}): choose a site, generate a town, change it house by house and walk it in 3D
+- [Draw a fantasy map](${url('tutDrawn')}): paint land, forests, mountains and names by hand
 - [Player map with fog of war](${url('tutFog')}): hide land and secrets, export a picture for the players
 - [Heightmap for game engines](${url('tutHeightmap')}): 16-bit export for Unreal, Unity, Godot or Blender
 
@@ -60,6 +62,8 @@ ${list(SUITS.en.no)}
 - [Карта альтернативной истории](${url('real', 'ru')})
 - [Loremapper и генератор Watabou](${url('vsWatabou', 'ru')})
 - [Карта для D&D](${url('dnd', 'ru')})
+- [Построить город](${url('tutTown', 'ru')})
+- [Нарисовать карту](${url('tutDrawn', 'ru')})
 - [Сравнение редакторов](${url('compare', 'ru')})
 
 ## Optional
