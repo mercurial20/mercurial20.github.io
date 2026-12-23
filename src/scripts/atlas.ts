@@ -449,8 +449,22 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
     const tall = Math.max(0, 1.35 - cam.aspect);
-    titleMesh.scale.set(tall > 0.3 ? 6.9 : 13, tall > 0.3 ? 0.95 : 1.62, 1);
-    titleMesh.position.set(0, 0.02, tall > 0.3 ? 5.2 : 5.05);
+    if (tall <= 0.3) {
+      titleMesh.scale.set(13, 1.62, 1);
+      titleMesh.position.set(0, 0.02, 5.05);
+      return;
+    }
+    // on a tall screen the name goes from edge to edge, and stays above the dock and the hint (which a low screen has no room for)
+    const rest = cam.clone();
+    rest.position.set(0, 8.6 + tall * 7, 19.5 + tall * 8);
+    rest.lookAt(0, 0, -10.2 + tall * 2.6);
+    rest.updateMatrixWorld();
+    const p = new THREE.Vector3();
+    let z = 5.2;
+    while (z > 3 && ((1 - p.set(0, 0.02, z).project(rest).y) / 2) * h > h - (h < 720 ? 105 : 128)) z -= 0.05;
+    const wide = Math.min(6.9, (2 * 0.95) / p.set(1, 0.02, z).project(rest).x);
+    titleMesh.scale.set(wide, (wide * 0.95) / 6.9, 1);
+    titleMesh.position.set(0, 0.02, z);
   };
   const eye = new THREE.Vector2();
   const place = (dt: number) => {

@@ -170,7 +170,7 @@ const T =
   }
   @media (max-width: 760px) {
     .hero {
-      height: max(100svh, 700px);
+      height: max(100svh, 620px);
     }
     .row {
       gap: 16px;
@@ -186,7 +186,13 @@ const T =
       left: var(--side);
       right: var(--side);
       text-align: center;
-      bottom: 92px;
+      bottom: 86px;
+    }
+  }
+  /* (on a low screen the ships would sail over the world's name) */
+  @media (max-width: 760px) and (max-height: 719px) {
+    .hint {
+      display: none;
     }
   }
 </style>
