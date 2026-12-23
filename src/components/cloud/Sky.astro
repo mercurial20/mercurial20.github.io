@@ -1,0 +1,282 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../../i18n';
+import { ART } from '../../images';
+import Hand from './Hand.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const T =
+  lang === 'en'
+    ? {
+        h1: 'This place is not on the map yet',
+        lead: 'Nothing on this site leads here, and you came anyway. This is where we think out loud about Loremapper Cloud: maps that people walk together. Cloud itself does not exist yet. Push the clouds apart and see what it could become.',
+        alt: 'A peninsula made in Loremapper: ranges, forests, rivers and the sea',
+        says: ['Your map lives in one browser', 'And one person walks it: you', 'What if you let the others in?'],
+        you: 'You',
+        others: ['Mira', 'Orso', 'Tim', 'Vesna', 'Luka'],
+      }
+    : {
+        h1: 'Этого места ещё нет на карте',
+        lead: 'На сайте сюда не ведёт ни одна ссылка, а вы всё равно дошли. Здесь мы думаем вслух о Loremapper Cloud: о картах, по которым ходят вместе. Самого Cloud ещё нет. Разгоните облака и посмотрите, каким он может стать.',
+        alt: 'Полуостров, сделанный в Loremapper: хребты, леса, реки и море',
+        says: ['Ваша карта живёт в одном браузере', 'И ходит по ней один человек: вы', 'А если впустить остальных?'],
+        you: 'Вы',
+        others: ['Мира', 'Орсо', 'Тим', 'Весна', 'Лука'],
+      };
+/** Where the others come from and where they stop, in parts of the view. */
+const paths = [
+  [-0.1, 0.36, 0.27, 0.3],
+  [1.1, 0.14, 0.62, 0.17],
+  [0.5, -0.1, 0.5, 0.42],
+  [1.1, 0.7, 0.72, 0.37],
+  [0.3, -0.1, 0.4, 0.13],
+];
+const colors = [['#d9573a', '#fff4e6'], ['#a9c46c', '#1c2610'], ['#7fc3e0', '#0d2436'], ['#f4ead2', '#2a1b0d'], ['#c98bd0', '#2a1030']];
+---
+
+<section class="sky f-paper" id="sky">
+  <div class="pin">
+    <div class="map">
+      <Image src={ART.whole} alt={T.alt} width={2400} widths={[1200, 1800, 2400]} sizes="(max-width: 860px) 220vw, 130vw" loading="eager" />
+    </div>
+    <div class="hands">
+      <div class="me"><Hand name={T.you} /></div>
+      {T.others.map((name, i) => <div class="other" data-path={paths[i].join(' ')}><Hand name={name} color={colors[i][0]} ink={colors[i][1]} /></div>)}
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="intro">
+      <h1>{T.h1}</h1>
+      <p class="lead">{T.lead}</p>
+    </div>
+    {T.says.map((s) => <h2 class="say-at">{s}</h2>)}
+  </div>
+</section>
+
+<style>
+  .sky {
+    position: relative;
+    height: 520vh;
+    background: var(--bg);
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: #cdbfa8;
+  }
+  .map,
+  canvas,
+  .hands {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .map {
+    background: #3f86b0;
+    opacity: 0;
+  }
+  .ready .map {
+    opacity: 1;
+  }
+  .map :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 38% 50%;
+    transform-origin: 20% 44%;
+    will-change: transform;
+  }
+  canvas {
+    display: block;
+    touch-action: pan-y;
+  }
+  .hands {
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .ready .hands {
+    visibility: visible;
+  }
+  .hands > div {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    will-change: transform;
+  }
+  .intro {
+    position: absolute;
+    left: var(--side);
+    right: var(--side);
+    top: clamp(84px, 14vh, 150px);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .intro h1 {
+    max-width: 11ch;
+    font-size: clamp(2.9rem, min(9.4vw, 17vh), 10.6rem);
+  }
+  :global(.lang-ru) .intro h1 {
+    max-width: 12.5ch;
+    font-size: clamp(2.6rem, min(8.6vw, 15.6vh), 9.6rem);
+  }
+  .intro .lead {
+    max-width: 33em;
+    margin: clamp(18px, 3vh, 34px) 0 0;
+    color: #2f1f10;
+    font-weight: 700;
+    font-size: clamp(1.15rem, 1.45vw, 1.5rem);
+  }
+  .say-at {
+    position: absolute;
+    left: var(--side);
+    right: var(--side);
+    bottom: clamp(120px, 20vh, 210px);
+    max-width: 12ch;
+    font-size: clamp(2.6rem, 7.6vw, 8rem);
+    color: var(--parchment);
+    text-shadow: 0 2px 34px rgba(8, 26, 44, 0.75), 0 1px 5px rgba(8, 26, 44, 0.45);
+    opacity: 0;
+    translate: 0 40px;
+    transition: opacity 0.45s, translate 0.7s var(--ease);
+  }
+  .say-at.on {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @media (max-width: 760px) {
+    .sky {
+      height: 460vh;
+    }
+    .intro {
+      top: 92px;
+    }
+    .map :global(img) {
+      object-position: 47% 50%;
+    }
+    .say-at {
+      bottom: 118px;
+    }
+  }
+  /* without motion, or without WebGL: the words on plain paper */
+  .plain,
+  .plain .pin {
+    height: auto;
+  }
+  .plain .pin {
+    position: relative;
+    padding: 110px var(--side) 80px;
+    background: none;
+  }
+  .plain .map,
+  .plain .hands,
+  .plain canvas {
+    display: none;
+  }
+  .plain .intro,
+  .plain .say-at {
+    position: static;
+    opacity: 1;
+    translate: 0;
+  }
+  .plain .say-at {
+    margin-top: 0.7em;
+    color: var(--head);
+    font-size: clamp(2rem, 4vw, 4rem);
+    max-width: none;
+    text-shadow: none;
+  }
+</style>
+
+<script>
+  import { openClouds } from '../../scripts/clouds';
+
+  const el = document.getElementById('sky')!;
+  const pin = el.querySelector<HTMLElement>('.pin')!;
+  const canvas = el.querySelector('canvas')!;
+  const intro = el.querySelector<HTMLElement>('.intro')!;
+  const map = el.querySelector<HTMLElement>('.map img')!;
+  const says = [...el.querySelectorAll<HTMLElement>('.say-at')];
+  const me = el.querySelector<HTMLElement>('.me')!;
+  const others = [...el.querySelectorAll<HTMLElement>('.other')].map((node) => ({ node, path: node.dataset.path!.split(' ').map(Number) }));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  const part = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+
+  const start = () => {
+    const clouds = openClouds(canvas, { calm, words: () => [...intro.children].map((c) => c.getBoundingClientRect()) });
+    el.classList.add('ready');
+    // the hand on the map: the reader's own, or one that wanders until there is one
+    let hand = { x: innerWidth * 0.72, y: innerHeight * 0.5 }, moved = -9e9;
+    const at = { ...hand };
+    const aim = (e: PointerEvent) => {
+      const b = canvas.getBoundingClientRect();
+      hand = { x: e.clientX - b.left, y: e.clientY - b.top };
+      moved = performance.now();
+      clouds.blow(hand.x, hand.y, Math.max(170, Math.min(innerWidth, innerHeight) * 0.36));
+    };
+    canvas.addEventListener('pointermove', aim);
+    canvas.addEventListener('pointerdown', (e) => {
+      aim(e);
+      aim(e);
+    });
+    let seen = false, shown = 0, last = 0;
+    const frame = (now: number) => {
+      if (!seen) return;
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const b = el.getBoundingClientRect(), W = pin.clientWidth, H = pin.clientHeight;
+      const want = Math.min(1, Math.max(0, -b.top / (b.height - innerHeight)));
+      shown += (want - shown) * (1 - Math.exp(-dt * 9));
+      const p = shown;
+      clouds.part(part(p, 0.03, 0.52));
+      map.style.transform = `scale(${(1.5 - 0.46 * ease(part(p, 0, 0.62))).toFixed(4)})`;
+      const gone = part(p, 0.05, 0.17);
+      intro.style.opacity = String(1 - gone);
+      intro.style.transform = `translateY(${(-gone * 90).toFixed(1)}px) scale(${(1 + gone * 0.05).toFixed(4)})`;
+      const line = p < 0.33 ? -1 : p < 0.52 ? 0 : p < 0.72 ? 1 : 2;
+      says.forEach((s, i) => s.classList.toggle('on', i === line));
+
+      const t = now / 1000;
+      if (now - moved > 2600) {
+        // nobody is here yet: a breath of wind shows that the clouds can part
+        hand = { x: W * (0.74 + 0.13 * Math.sin(t * 0.55)), y: H * (0.56 + 0.2 * Math.sin(t * 0.83 + 1)) };
+        if (p < 0.1) clouds.blow(hand.x, hand.y, Math.min(W, H) * 0.31);
+      }
+      const k = 1 - Math.exp(-dt * 12);
+      at.x += (hand.x - at.x) * k;
+      at.y += (hand.y - at.y) * k;
+      me.style.opacity = String(part(p, 0.46, 0.54));
+      me.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+      others.forEach(({ node, path: [x0, y0, x1, y1] }, i) => {
+        const come = ease(part(p, 0.7 + i * 0.03, 0.84 + i * 0.03));
+        const x = (x0 + (x1 - x0) * come) * W + Math.sin(t * 0.7 + i * 2.1) * 26 * come, y = (y0 + (y1 - y0) * come) * H + Math.cos(t * 0.9 + i * 1.7) * 18 * come;
+        node.style.opacity = String(part(come, 0, 0.12));
+        node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      });
+    };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !seen) {
+        last = performance.now();
+        requestAnimationFrame(frame);
+      }
+      seen = e.isIntersecting;
+    }).observe(el);
+  };
+  if (calm) el.classList.add('plain');
+  else
+    try {
+      start();
+    } catch (e) {
+      el.classList.add('plain');
+      console.warn('The clouds could not be drawn', e);
+    }
+</script>

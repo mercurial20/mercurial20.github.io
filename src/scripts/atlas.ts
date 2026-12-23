@@ -23,7 +23,28 @@ export interface Atlas {
   dispose(): void;
 }
 
-export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string; lang: string; world: string; calm: boolean; onRaise?: () => void }): Promise<Atlas> {
+/** Where a hand is in the canvas, in its pixels, and whether it raises land just now. */
+export interface HandAt {
+  x: number;
+  y: number;
+  busy: boolean;
+}
+
+interface Options {
+  sheet: string;
+  lang: string;
+  world: string;
+  calm: boolean;
+  onRaise?: () => void;
+  /** Open sea without a name on it: all land is raised by hand. */
+  empty?: boolean;
+  /** Others who raise land beside the reader (the page moves their hands): the colours of their brushes, two at most. */
+  others?: [number, number, number][];
+  /** Told every frame where the others' hands are. */
+  onHands?: (hands: HandAt[]) => void;
+}
+
+export async function openAtlas(canvas: HTMLCanvasElement, opts: Options): Promise<Atlas> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0, 0);
   const small = Math.min(innerWidth, innerHeight) < 600;
@@ -31,7 +52,12 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
   const cam = new THREE.PerspectiveCamera(33, 1, 1, 120);
 
   // ---- the land
-  let land: Land = makeLand(opts.world);
+  const landOf = (name: string): Land => {
+    const l = makeLand(name);
+    if (opts.empty) for (let i = 0; i < l.h.length; i++) l.h[i] = l.h[i] * 0.08 - 0.5;
+    return l;
+  };
+  let land: Land = landOf(opts.world);
   const shown = new Float32Array(NX * NZ).fill(-0.6);
   const from = new Float32Array(NX * NZ).fill(-0.6);
   const half = new Uint16Array(NX * NZ * 2);
@@ -44,7 +70,7 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
     }
     tex.needsUpdate = true;
   };
-  const uni = { uLand: { value: tex }, uTime: { value: 0 }, uCursor: { value: new THREE.Vector4(0, 0, 0, 0) }, uSheet: { value: null as THREE.Texture | null }, uFace: { value: 0 } };
+  const uni = { uLand: { value: tex }, uTime: { value: 0 }, uCursor: { value: new THREE.Vector4(0, 0, 0, 0) }, uHand: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] }, uTint: { value: [0, 1].map((i) => new THREE.Vector3(...(opts.others?.[i] ?? [1, 1, 1]))) }, uSheet: { value: null as THREE.Texture | null }, uFace: { value: 0 } };
 
   const geo = new THREE.PlaneGeometry(2, 2, NX, NZ);
   geo.rotateX(-Math.PI / 2);
@@ -73,11 +99,16 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
         }`,
       fragmentShader: /* glsl */ `
         ${GLSL_MAP}
-        uniform float uTime; uniform vec4 uCursor;
+        uniform float uTime; uniform vec4 uCursor; uniform vec4 uHand[2]; uniform vec3 uTint[2];
         varying vec2 vP; varying float vFar;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
           return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+        float brush(vec4 c) {
+          float d = distance(vP, c.xy), a = atan(vP.y - c.y, vP.x - c.x);
+          float ring = 1. - smoothstep(0., fwidth(d) * 1.4, abs(d - c.z) - .018);
+          return ring * step(.38, fract(a * 3.8197 + uTime * .35)) * c.w;
+        }
         void main() {
           vec2 e = vec2(.06, 0.);
           vec2 m = landAt(vP); float h = m.r;
@@ -107,11 +138,9 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
           col = mix(sea, col, smoothstep(-w, w, h));
           // the shore is inked
           col = mix(col, vec3(.165,.106,.051), .85 * (1. - smoothstep(w * 1., w * 2.4, abs(h))));
-          // the brush in hand
-          float d = distance(vP, uCursor.xy), a = atan(vP.y - uCursor.y, vP.x - uCursor.x);
-          float ring = 1. - smoothstep(0., fwidth(d) * 1.4, abs(d - uCursor.z) - .018);
-          ring *= step(.38, fract(a * 3.8197 + uTime * .35));
-          col = mix(col, vec3(.902,.663,.310), ring * uCursor.w);
+          // the brush in hand, and those of the others
+          col = mix(col, vec3(.902,.663,.310), brush(uCursor));
+          for (int i = 0; i < 2; i++) col = mix(col, uTint[i], brush(uHand[i]));
           // far away the map is lost in the night
           float far = smoothstep(24., 47., vFar);
           col = mix(col, vec3(.20,.16,.13), far * .55);
@@ -307,7 +336,7 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
   const writeTitle = (name: string) => {
     const c = title.getContext('2d')!;
     c.clearRect(0, 0, title.width, title.height);
-    const text = name.trim().toUpperCase();
+    const text = opts.empty ? '' : name.trim().toUpperCase();
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = 'rgba(244, 234, 210, .92)';
@@ -335,7 +364,7 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
     for (const k of [...slots.keys()]) lay(k);
     for (const l of labels) l.mesh.visible = false;
     from.set(shown);
-    land = makeLand(name);
+    land = landOf(name);
     marks = landmarks(land);
     morph = opts.calm ? 1 : 0;
     if (opts.calm) {
@@ -356,7 +385,7 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
   const hit = new THREE.Vector3();
   const ptr = new THREE.Vector2();
   const look = new THREE.Vector2();
-  let down = false, over = false, raised = 0, lastDress = 0, founded = 0;
+  let down = false, over = false, raised = 0, lastDress = 0, founded = 0, grown = false;
   const aim = (e: PointerEvent) => {
     const b = canvas.getBoundingClientRect();
     ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
@@ -364,7 +393,7 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
     ray.setFromCamera(ptr, cam);
     over = !!ray.ray.intersectPlane(plane, hit) && Math.abs(hit.x) < HX - 1 && hit.z > -HZ + 1 && hit.z < HZ - 1.2;
   };
-  const raise = (dt: number) => {
+  const raise = (dt: number, hit: { x: number; z: number }) => {
     const [ci, cj] = [((hit.x + HX) / (2 * HX)) * (NX - 1), ((hit.z + HZ) / (2 * HZ)) * (NZ - 1)];
     const ri = (R / (2 * HX)) * NX * 1.5, rj = (R / (2 * HZ)) * NZ * 1.5;
     for (let j = Math.max(1, Math.floor(cj - rj)); j <= Math.min(NZ - 2, cj + rj); j++)
@@ -379,10 +408,9 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
         // the sea floor comes up quickly, a mountain slowly
         shown[k] = land.h[k] = Math.min(0.95, now + dt * push * (now < 0 ? 2.1 : 0.62));
       }
-    raised += dt;
-    upload();
+    grown = true;
   };
-  const dressNear = () => {
+  const dressNear = (hit: { x: number; z: number }) => {
     const [ci, cj] = cellAt(hit.x, hit.z);
     for (const m of marks) if (m.bob && !m.fly && Math.hypot(m.x - hit.x, m.z - hit.z) < R * 1.5 && sample(shown, m.x, m.z) > -0.05) lay(m.key);
     for (let j = cj - 5; j <= cj + 5; j++)
@@ -397,14 +425,14 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
     touch();
   };
   /** New land gets a town of its own, with a name. */
-  const found = () => {
+  const found = (hit: { x: number; z: number }) => {
     const h = sample(shown, hit.x, hit.z);
-    if (h < 0.06 || h > 0.4 || founded > 5 || marks.some((m) => m.town && Math.hypot(m.x - hit.x, m.z - hit.z) < 3)) return;
+    if (h < 0.06 || h > 0.4 || founded > (hands.length ? 6 : 5) || marks.some((m) => m.town && Math.hypot(m.x - hit.x, m.z - hit.z) < 3)) return;
     founded++;
     const kind = founded % 3 === 1 ? 'port' : founded % 3 === 2 ? 'town' : 'castle';
     const m: Thing = { key: 'found' + founded, pic: kind === 'port' ? 'village-1' : kind === 'town' ? 'town-1' : 'castle-1', x: hit.x, z: hit.z + 0.2, tall: kind === 'port' ? 0.95 : 1.3, flip: false, town: kind };
     marks.push(m);
-    dressNear();
+    dressNear(hit);
     stand(m, 0.15);
     label(nameOf(kind, Math.random, opts.lang), m.x, m.z + 0.1, 0.5);
     touch();
@@ -418,17 +446,72 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
     if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
     else {
       // a tap raises an island at once: a finger held still would be scrolling
-      raise(0.42);
-      dressNear();
+      raised = 0.42;
+      raise(0.42, hit);
+      dressNear(hit);
     }
     opts.onRaise?.();
   };
   const onUp = () => {
     if (down && raised > 0.3) {
-      dressNear();
-      found();
+      dressNear(hit);
+      found(hit);
+      mine = { x: hit.x, z: hit.z, at: time };
     }
     down = false;
+  };
+
+  // ---- the others: each goes somewhere, raises an island there, founds a town and looks about
+  let mine: { x: number; z: number; at: number } | null = null;
+  const hands = (opts.others ?? []).map((_, i) => ({ x: i ? 7 : -7, z: -1 + i * 2, to: { x: i ? 5 : -5, z: i ? 1.2 : -1.4 }, does: 'go' as 'go' | 'draw' | 'rest', till: 0, dressed: 0, made: 0, turn: i * 2 }));
+  let frames = 0;
+  const spot = new THREE.Vector3();
+  const work = (dt: number) => {
+    // (a phone shows only the middle of the sea: they keep to what is seen)
+    const wide = Math.min(11, 0.84 / Math.abs(spot.set(1, 0, 3.4).project(cam).x));
+    hands.forEach((o, i) => {
+      if (o.does === 'go') {
+        o.to.x = Math.min(wide, Math.max(-wide, o.to.x));
+        const k = 1 - Math.exp(-dt * 2.6);
+        o.x += (o.to.x - o.x) * k;
+        o.z += (o.to.z - o.z) * k;
+        if (Math.hypot(o.to.x - o.x, o.to.z - o.z) < 0.25) {
+          // (they leave the reader some sea)
+          o.does = o.made < 5 ? 'draw' : 'rest';
+          o.till = time + 1.1 + Math.random() * 1.1;
+          o.turn = Math.random() * 6.3;
+        }
+      } else if (o.does === 'draw') {
+        o.turn += dt * (1.1 - i * 2.4);
+        o.x += Math.cos(o.turn) * dt * 1.5;
+        o.z += Math.sin(o.turn) * dt * 0.9;
+        raise(dt * 0.95, o);
+        if (time - o.dressed > 0.18) {
+          o.dressed = time;
+          dressNear(o);
+        }
+        if (time > o.till) {
+          dressNear(o);
+          found(o);
+          o.made++;
+          o.does = 'rest';
+          o.till = time + 0.7 + Math.random() * 1.6;
+        }
+      } else if (time > o.till) {
+        // beside what the reader has just raised, or somewhere on one's own side
+        const a = Math.random() * 6.3, near = mine && time - mine.at < 9 ? mine : null;
+        const x = near ? near.x + Math.cos(a) * 2.7 : (i ? 1 : -1) * wide * (0.12 + Math.random() * 0.75), z = near ? near.z + Math.sin(a) * 1.7 : Math.random() * 7 - 4.4;
+        o.to = { x: Math.min(wide, Math.max(-wide, x)), z: Math.min(3.6, Math.max(-5, z)) };
+        o.does = 'go';
+      }
+      uni.uHand.value[i].set(o.x, o.z, R * (o.does === 'draw' ? 0.86 : 1), 1);
+    });
+    opts.onHands?.(
+      hands.map((o) => {
+        spot.set(o.x, Math.max(0, sample(shown, o.x, o.z)) * LIFT, o.z).project(cam);
+        return { x: ((spot.x + 1) / 2) * canvas.clientWidth, y: ((1 - spot.y) / 2) * canvas.clientHeight, busy: o.does === 'draw' };
+      }),
+    );
   };
   const onLeave = () => {
     over = false;
@@ -502,11 +585,23 @@ export async function openAtlas(canvas: HTMLCanvasElement, opts: { sheet: string
       for (let i = 0; i < shown.length; i++) shown[i] = from[i] + (land.h[i] - from[i]) * t;
       upload();
     } else if (down && over) {
-      raise(dt);
+      raised += dt;
+      raise(dt, hit);
       if (time - lastDress > 0.14) {
         lastDress = time;
-        dressNear();
+        dressNear(hit);
       }
+    }
+    if (hands.length && morph >= 1 && !opts.calm) work(dt);
+    // nothing moves by itself: what the others would have raised in a while is there at once (when the camera has been set)
+    if (hands.length && opts.calm && ++frames === 2)
+      for (let i = 0; i < 160; i++) {
+        time += 0.1;
+        work(0.1);
+      }
+    if (grown) {
+      grown = false;
+      upload();
     }
     while (dying.length && dying[0].at < time) {
       const { slot } = dying.shift()!;

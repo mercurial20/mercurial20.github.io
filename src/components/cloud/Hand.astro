@@ -1,0 +1,40 @@
+---
+/** Somebody's hand on a shared map: an arrow and a name. */
+interface Props {
+  name: string;
+  /** Its colour, and that of the name on it. */
+  color?: string;
+  ink?: string;
+}
+const { name, color = 'var(--amber)', ink = '#23170a' } = Astro.props;
+---
+
+<span class="hand" style={`--c:${color};--on:${ink}`} aria-hidden="true">
+  <svg viewBox="0 0 24 26" width="24" height="26"><path d="M2 2 L21 12.5 L12.4 14.6 L8.2 23 Z" fill="var(--c)" stroke="#111317" stroke-width="2" stroke-linejoin="round"></path></svg>
+  <b>{name}</b>
+</span>
+
+<style>
+  .hand {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    display: block;
+    pointer-events: none;
+    will-change: transform;
+  }
+  svg {
+    display: block;
+  }
+  b {
+    position: absolute;
+    left: 19px;
+    top: 19px;
+    padding: 2px 9px 4px;
+    background: var(--c);
+    color: var(--on);
+    font: 800 1rem/1.2 var(--sans);
+    white-space: nowrap;
+  }
+</style>

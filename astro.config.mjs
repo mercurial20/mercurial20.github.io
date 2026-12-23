@@ -40,6 +40,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'en', locales: { en: 'en', ru: 'ru' } },
+      // (the page on Loremapper Cloud is told of nowhere: it is for those who find it)
+      filter: (page) => !page.endsWith('/cloud/'),
       // the editor is a page too
       customPages: [SITE + '/loremapper/'],
       serialize: (item) => ({ ...item, lastmod: lastmod(new URL(item.url).pathname) }),

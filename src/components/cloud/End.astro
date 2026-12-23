@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import { EDITOR, GITHUB, REDDIT, SURVEY, UI, type Lang } from '../../i18n';
+import { CUT } from '../../images';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const survey = SURVEY[lang];
+const T =
+  lang === 'en'
+    ? {
+        h2: 'So far it is a castle in the air. Shall we build it?',
+        lead: 'That depends on how many people need it. Tell us what you are missing: drawing together, leading a game or showing your maps.',
+        survey: 'Take the survey',
+        reddit: 'Tell us on Reddit',
+        github: 'Or on GitHub',
+      }
+    : {
+        h2: 'Пока это воздушный замок. Строить?',
+        lead: 'Всё решит то, скольким он нужен. Расскажите, чего не хватает вам: рисовать вместе, вести игру или показывать карты.',
+        survey: 'Пройти опрос',
+        reddit: 'Рассказать на Reddit',
+        github: 'Или на GitHub',
+      };
+/** What floats: a drawing, how tall, where across the view (in its parts) and how high over the clouds. */
+const air: [keyof typeof CUT, number, number, number][] = [
+  ['floating-island-1', 0.62, 0.11, 0.3],
+  ['ship-1', 0.44, 0.27, 0.05],
+  ['capital-1', 1.18, 0.5, 0],
+  ['griffin-1', 0.42, 0.7, 0.62],
+  ['castle-1', 0.66, 0.77, 0.03],
+  ['dragon-1', 0.5, 0.91, 0.42],
+];
+---
+
+<section class="end f-night" id="say">
+  <div class="words">
+    <h2>{T.h2}</h2>
+    <p class="lead">{T.lead}</p>
+    <p class="ways">
+      <a class="btn huge" href={survey ?? REDDIT}>{survey ? T.survey : T.reddit}</a>
+      {!survey && <a class="more" href={`${GITHUB}/issues`}>{T.github}</a>}
+      <a class="more" href={EDITOR}>{UI[lang].open}</a>
+    </p>
+  </div>
+  <div class="air" aria-hidden="true">
+    {air.map(([k, tall, x, up], i) => <Image src={CUT[k]} alt="" height={Math.round(tall * 320)} width={Math.round((tall * 320 * CUT[k].width) / CUT[k].height)} loading="lazy" style={`--t:${tall};--x:${x};--up:${up};--i:${i}`} />)}
+  </div>
+  <canvas aria-hidden="true"></canvas>
+</section>
+
+<style>
+  .end {
+    position: relative;
+    padding: calc(var(--air) * 0.8) var(--side) clamp(430px, 50vw, 760px);
+    overflow: hidden;
+    color: var(--ink);
+    text-align: center;
+    background: linear-gradient(#111317 0%, #15202e 30%, #34506a 62%, #d39a62 88%, #efc98c 100%);
+  }
+  .words {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+  }
+  h2 {
+    max-width: 15ch;
+    font-size: clamp(2.7rem, 8vw, 8.8rem);
+  }
+  :global(.lang-ru) h2 {
+    font-size: clamp(2.4rem, 7.2vw, 8rem);
+  }
+  .lead {
+    max-width: 34em;
+    margin: clamp(22px, 2.6vw, 40px) 0 0;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px 34px;
+    margin: clamp(28px, 3.4vw, 50px) 0 0;
+  }
+  .air {
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(400px, 46vw, 720px);
+  }
+  .air :global(img) {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    bottom: calc(33% + var(--up) * 38%);
+    width: auto;
+    max-width: none;
+    height: calc(var(--t) * clamp(150px, 22vw, 340px));
+    translate: -50% 0;
+    animation: float calc(5s + var(--i) * 0.7s) ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -1.9s);
+  }
+  @keyframes float {
+    from {
+      transform: translateY(7px) rotate(-1.2deg);
+    }
+    to {
+      transform: translateY(-9px) rotate(1.2deg);
+    }
+  }
+  canvas {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    width: 100%;
+    height: clamp(400px, 46vw, 720px);
+    display: block;
+    touch-action: pan-y;
+  }
+  @media (max-width: 760px) {
+    .ways .btn {
+      flex: 1 1 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .air :global(img) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { openClouds } from '../../scripts/clouds';
+  const el = document.getElementById('say')!;
+  const canvas = el.querySelector('canvas')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  new IntersectionObserver(
+    ([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      try {
+        const clouds = openClouds(canvas, { calm, foot: true });
+        canvas.addEventListener('pointermove', (m) => {
+          const b = canvas.getBoundingClientRect();
+          clouds.blow(m.clientX - b.left, m.clientY - b.top, 130);
+        });
+      } catch (err) {
+        console.warn('The clouds could not be drawn', err);
+      }
+    },
+    { rootMargin: '500px 0px' },
+  ).observe(el);
+</script>

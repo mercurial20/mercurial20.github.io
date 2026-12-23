@@ -1,0 +1,451 @@
+---
+import fog from '../../assets/fog/fog.webp?url';
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pics = import.meta.glob<string>('../../assets/fog/*-*.webp', { query: '?url', import: 'default', eager: true });
+const master = pics[`../../assets/fog/${lang}-master.webp`], players = pics[`../../assets/fog/${lang}-players.webp`];
+const T =
+  lang === 'en'
+    ? {
+        h2: 'You lead, the table flies along',
+        lead: 'Wherever you move the map and whatever you zoom in on, the party sees the same on their own screens. Your secrets stay with you, and the fog lifts where you have already led them.',
+        hint: 'Drag the map',
+        alt: 'The game master’s map with a dragon’s lair, a sea monster and a buried shrine: drag it, or move it with the arrow keys',
+        near: 'Closer',
+        far: 'Farther',
+        who: ['Mira, laptop', 'Orso, tablet', 'Tim, phone'],
+        master: 'Master',
+      }
+    : {
+        h2: 'Мастер ведёт, стол летит следом',
+        lead: 'Куда вы сдвинули карту и что приблизили, то и у игроков на экранах. Ваши секреты остаются у вас, а туман расходится там, где вы уже провели отряд.',
+        hint: 'Тяните карту',
+        alt: 'Карта мастера с логовом змея, морским чудовищем и погребённым храмом: её можно тянуть мышью или двигать стрелками',
+        near: 'Ближе',
+        far: 'Дальше',
+        who: ['Мира, ноутбук', 'Орсо, планшет', 'Тим, телефон'],
+        master: 'Мастер',
+      };
+---
+
+<section class="follow f-night" id="follow" data-master={master} data-players={players} data-fog={fog} data-name={T.master}>
+  <div class="words">
+    <h2>{T.h2}</h2>
+    <p class="lead">{T.lead}</p>
+  </div>
+  <div class="table">
+    <canvas class="master" tabindex="0" role="img" aria-label={T.alt}></canvas>
+    <p class="hint" aria-hidden="true">{T.hint}</p>
+    <div class="zoom">
+      <button type="button" data-by="1.4" aria-label={T.near}>+</button>
+      <button type="button" data-by="0.714" aria-label={T.far}>−</button>
+    </div>
+    <div class="screens" aria-hidden="true">
+      {
+        ['laptop', 'tablet', 'phone'].map((kind, i) => (
+          <div class={kind}>
+            <canvas />
+            <span>{T.who[i]}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .follow {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 80px);
+    align-items: end;
+    padding: calc(var(--air) * 0.75) var(--side) clamp(30px, 4vw, 64px);
+  }
+  h2 {
+    max-width: 14ch;
+  }
+  .lead {
+    margin: 0;
+  }
+  .table {
+    position: relative;
+    height: min(92svh, 980px);
+    min-height: 560px;
+    overflow: hidden;
+    background: #6f7f63;
+  }
+  .master {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    /* (a finger still scrolls the page; across, it moves the map) */
+    touch-action: pan-y;
+  }
+  .master:active {
+    cursor: grabbing;
+  }
+  .master:focus-visible {
+    outline-offset: -6px;
+  }
+  .hint {
+    position: absolute;
+    left: var(--side);
+    top: 28px;
+    margin: 0;
+    padding: 8px 16px 10px;
+    background: rgba(17, 19, 23, 0.9);
+    color: var(--parchment);
+    font: 800 clamp(1.2rem, 1.7vw, 1.6rem) / 1.2 var(--display);
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  .led .hint {
+    opacity: 0;
+  }
+  .zoom {
+    position: absolute;
+    left: var(--side);
+    bottom: 104px;
+    display: grid;
+  }
+  .zoom button {
+    width: 52px;
+    height: 52px;
+    border: 0;
+    background: rgba(17, 19, 23, 0.92);
+    color: var(--parchment);
+    font: 800 1.7rem/1 var(--sans);
+    cursor: pointer;
+  }
+  .zoom button:hover {
+    color: var(--amber-2);
+  }
+  /* what the players hold, cut out of paper like all that stands on the maps */
+  .screens {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .screens > div {
+    position: absolute;
+    filter: drop-shadow(0 18px 26px rgba(10, 12, 16, 0.55));
+  }
+  .screens canvas {
+    display: block;
+    width: 100%;
+    max-width: none;
+    background: #b9ab90;
+    border: solid #1b1e24;
+    outline: 4px solid var(--parchment);
+  }
+  .screens span {
+    position: absolute;
+    left: -4px;
+    top: calc(100% + 4px);
+    padding: 3px 10px 5px;
+    background: var(--parchment);
+    color: #2a1b0d;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .laptop {
+    width: clamp(250px, 27vw, 460px);
+    right: calc(var(--side) + 16vw);
+    top: 9%;
+    rotate: -3deg;
+  }
+  .laptop canvas {
+    aspect-ratio: 16 / 10;
+    border-width: 9px 9px 20px;
+    border-radius: 9px 9px 4px 4px;
+    outline-offset: 0;
+  }
+  .tablet {
+    width: clamp(170px, 17vw, 290px);
+    right: calc(var(--side) + 13vw);
+    bottom: 15%;
+    rotate: 2.5deg;
+  }
+  .tablet canvas {
+    aspect-ratio: 4 / 5;
+    border-width: 13px;
+    border-radius: 16px;
+  }
+  .phone {
+    width: clamp(110px, 10vw, 172px);
+    right: var(--side);
+    top: 27%;
+    rotate: 5deg;
+  }
+  .phone canvas {
+    aspect-ratio: 9 / 18;
+    border-width: 14px 7px;
+    border-radius: 20px;
+  }
+  @media (max-width: 860px) {
+    .words {
+      grid-template-columns: 1fr;
+    }
+    .table {
+      height: max(96svh, 720px);
+    }
+    .laptop {
+      width: 56vw;
+      right: auto;
+      left: var(--side);
+      top: auto;
+      bottom: 38%;
+    }
+    .tablet {
+      width: 35vw;
+      right: 41vw;
+      bottom: 138px;
+    }
+    .phone {
+      width: 25vw;
+      right: var(--side);
+      top: auto;
+      bottom: 160px;
+    }
+    .screens span {
+      font-size: 0.86rem;
+    }
+    .laptop span {
+      top: auto;
+      bottom: calc(100% + 4px);
+    }
+    .zoom {
+      left: auto;
+      right: 0;
+      bottom: auto;
+      top: 0;
+      grid-auto-flow: column;
+    }
+    .hint {
+      top: 8px;
+    }
+  }
+</style>
+
+<script>
+  /** What is seen of the map: its middle, in parts of the picture, and how much closer than the whole. */
+  interface View {
+    x: number;
+    y: number;
+    k: number;
+  }
+  const el = document.getElementById('follow')!;
+  const table = el.querySelector<HTMLElement>('.table')!;
+  const canvas = el.querySelector<HTMLCanvasElement>('.master')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const name = el.dataset.name!;
+  const load = (src: string) =>
+    new Promise<HTMLImageElement>((done, fail) => {
+      const i = new Image();
+      i.src = src;
+      i.decode().then(() => done(i), fail);
+    });
+
+  const start = async () => {
+    const [master, players, cloth] = await Promise.all([el.dataset.master!, el.dataset.players!, el.dataset.fog!].map(load));
+    const IW = master.naturalWidth, IH = master.naturalHeight;
+    // the fog, as large as half the map: a hole stays where the party has been
+    const fog = document.createElement('canvas');
+    fog.width = IW / 2;
+    fog.height = IH / 2;
+    const f = fog.getContext('2d')!;
+    f.drawImage(cloth, 0, 0, fog.width, fog.height);
+    const clear = (x: number, y: number) => {
+      f.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05, d = i ? 46 : 0, r = i ? 62 + (i % 3) * 13 : 92;
+        const cx = x * fog.width + Math.cos(a) * d, cy = y * fog.height + Math.sin(a) * d * 0.8;
+        const g = f.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, 'rgba(0,0,0,.5)');
+        g.addColorStop(0.62, 'rgba(0,0,0,.3)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        f.fillStyle = g;
+        f.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+    };
+
+    const view: View = { x: 0.3, y: 0.62, k: 1.5 }, want: View = { ...view };
+    const lens = (c: HTMLCanvasElement, lag: number, closer: number) => ({ c, g: c.getContext('2d')!, lag, closer, v: { ...view }, W: 0, H: 0, px: 1, cx: 0.5, cy: 0.5 });
+    const own = lens(canvas, 0, 1);
+    const screens = [...el.querySelectorAll<HTMLCanvasElement>('.screens canvas')].map((c, i) => lens(c, [5.5, 3.6, 4.6][i], [1.05, 1.15, 1.3][i]));
+    const all = [own, ...screens];
+    const size = () => {
+      for (const l of all) {
+        l.px = Math.min(devicePixelRatio, l === own ? 1.5 : 2);
+        l.W = l.c.clientWidth;
+        l.H = l.c.clientHeight;
+        l.c.width = Math.round(l.W * l.px);
+        l.c.height = Math.round(l.H * l.px);
+      }
+      // on the master's own table what is looked at stands clear of the players' screens
+      own.cx = own.W > 860 ? 0.27 : 0.5;
+      own.cy = own.W > 860 ? 0.5 : 0.3;
+      dirty = true;
+    };
+    let dirty = true;
+    new ResizeObserver(size).observe(table);
+    size();
+
+    /** Pixels of the screen in one of the picture. */
+    const scale = (l: typeof own, k: number) => Math.max(l.W / IW, l.H / IH) * k * l.closer;
+    /** Keeps the map from being pulled off the master's table. */
+    const hold = (v: View) => {
+      v.k = Math.min(3.4, Math.max(1.04, v.k));
+      const s = scale(own, v.k), w = own.W / s / IW, h = own.H / s / IH;
+      v.x = Math.min(1 - w * (1 - own.cx), Math.max(w * own.cx, v.x));
+      v.y = Math.min(1 - h * (1 - own.cy), Math.max(h * own.cy, v.y));
+    };
+    let hand: { x: number; y: number } | null = null;
+    const draw = (l: typeof own, pic: HTMLImageElement, haze: number) => {
+      const s = scale(l, l.v.k), g = l.g;
+      // (a small screen at the map's edge would look past it)
+      const w = l.W / s / IW, h = l.H / s / IH;
+      const x = Math.min(1 - w * (1 - l.cx), Math.max(w * l.cx, l.v.x)), y = Math.min(1 - h * (1 - l.cy), Math.max(h * l.cy, l.v.y));
+      g.setTransform(l.px, 0, 0, l.px, 0, 0);
+      const X = l.W * l.cx - x * IW * s, Y = l.H * l.cy - y * IH * s;
+      g.drawImage(pic, X, Y, IW * s, IH * s);
+      g.globalAlpha = haze;
+      g.drawImage(fog, X, Y, IW * s, IH * s);
+      g.globalAlpha = 1;
+      if (l === own) return;
+      // the master's hand, for them to look where it points
+      const at = hand ?? { x: view.x, y: view.y }, px = X + at.x * IW * s, py = Y + at.y * IH * s;
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(px + 15, py + 8);
+      g.lineTo(px + 8, py + 10);
+      g.lineTo(px + 5, py + 17);
+      g.closePath();
+      g.fillStyle = '#e6a94f';
+      g.strokeStyle = '#111317';
+      g.lineWidth = 1.5;
+      g.fill();
+      g.stroke();
+      g.font = "800 12px 'Alegreya Sans', sans-serif";
+      const wide = g.measureText(name).width + 10;
+      g.fillStyle = '#e6a94f';
+      g.fillRect(px + 12, py + 13, wide, 17);
+      g.fillStyle = '#23170a';
+      g.fillText(name, px + 17, py + 25.5);
+    };
+
+    // until somebody takes the map, it is led along a road of its own
+    const road: View[] = [{ x: 0.45, y: 0.42, k: 1.6 }, { x: 0.54, y: 0.26, k: 2.2 }, { x: 0.68, y: 0.7, k: 2.1 }, { x: 0.27, y: 0.3, k: 1.9 }, { x: 0.3, y: 0.66, k: 1.5 }];
+    let led = false, leg = 0, turn = 0;
+    const lead = () => {
+      led = true;
+      table.classList.add('led');
+    };
+    let drag: { x: number; y: number } | null = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      drag = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    const spot = (e: PointerEvent) => {
+      const b = canvas.getBoundingClientRect(), s = scale(own, view.k);
+      return { x: view.x + (e.clientX - b.left - own.W * own.cx) / s / IW, y: view.y + (e.clientY - b.top - own.H * own.cy) / s / IH };
+    };
+    canvas.addEventListener('pointermove', (e) => {
+      if (drag) {
+        if (!led && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 3) Object.assign(want, view);
+        lead();
+        const s = scale(own, want.k);
+        want.x -= (e.clientX - drag.x) / s / IW;
+        want.y -= (e.clientY - drag.y) / s / IH;
+        drag = { x: e.clientX, y: e.clientY };
+        hold(want);
+      }
+      if (e.pointerType === 'mouse') hand = spot(e);
+      dirty = true;
+    });
+    const drop = () => (drag = null);
+    canvas.addEventListener('pointerup', drop);
+    canvas.addEventListener('pointercancel', drop);
+    canvas.addEventListener('pointerleave', () => {
+      hand = null;
+      dirty = true;
+    });
+    const zoom = (by: number) => {
+      lead();
+      want.k *= by;
+      hold(want);
+    };
+    canvas.addEventListener('dblclick', () => zoom(1.4));
+    for (const b of el.querySelectorAll<HTMLButtonElement>('.zoom button')) b.addEventListener('click', () => zoom(Number(b.dataset.by)));
+    canvas.addEventListener('keydown', (e) => {
+      const step = 0.06 / want.k;
+      const go: Record<string, () => void> = { ArrowLeft: () => (want.x -= step), ArrowRight: () => (want.x += step), ArrowUp: () => (want.y -= step), ArrowDown: () => (want.y += step), '+': () => (want.k *= 1.2), '=': () => (want.k *= 1.2), '-': () => (want.k /= 1.2) };
+      if (!go[e.key]) return;
+      e.preventDefault();
+      lead();
+      go[e.key]();
+      hold(want);
+    });
+
+    let seen = false, last = 0;
+    const frame = (now: number) => {
+      if (!seen) return;
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!led && !calm && (turn += dt) > 3.4) {
+        turn = 0;
+        Object.assign(want, road[leg++ % road.length]);
+        hold(want);
+      }
+      let far = 0;
+      const come = (v: View, to: View, rate: number) => {
+        const k = 1 - Math.exp(-dt * rate);
+        for (const c of ['x', 'y', 'k'] as const) {
+          far = Math.max(far, Math.abs(to[c] - v[c]));
+          v[c] += (to[c] - v[c]) * k;
+        }
+      };
+      come(view, want, drag ? 26 : led ? 9 : 1.7);
+      own.v = view;
+      for (const l of screens) come(l.v, view, l.lag);
+      if (far < 2e-5 && !dirty) return;
+      dirty = false;
+      clear(view.x, view.y);
+      draw(own, master, 0.34);
+      for (const l of screens) draw(l, players, 1);
+    };
+    hold(view);
+    Object.assign(want, view);
+    for (let i = 0; i < 6; i++) clear(view.x, view.y);
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !seen) {
+        last = performance.now();
+        requestAnimationFrame(frame);
+      }
+      seen = e.isIntersecting;
+    }).observe(table);
+  };
+  new IntersectionObserver(
+    ([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      start().catch((err) => console.warn('The map could not be drawn', err));
+    },
+    { rootMargin: '700px 0px' },
+  ).observe(el);
+</script>

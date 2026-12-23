@@ -1,0 +1,29 @@
+---
+/** What Loremapper Cloud could become. Nothing on the site leads here: the page is for those who find it. */
+import type { Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import End from './cloud/End.astro';
+import Follow from './cloud/Follow.astro';
+import Show from './cloud/Show.astro';
+import Sky from './cloud/Sky.astro';
+import Stays from './cloud/Stays.astro';
+import Together from './cloud/Together.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const T =
+  lang === 'en'
+    ? { title: 'Loremapper Cloud: maps people walk together', description: 'An idea, not a product yet: drawing one fantasy map together, leading a party across it live and showing it by a link. Try how it could feel, and tell us whether to build it.' }
+    : { title: 'Loremapper Cloud: карты, по которым ходят вместе', description: 'Пока это замысел: рисовать одну фэнтези-карту вместе, вести по ней отряд и показывать её по ссылке. Попробуйте, как это может быть, и скажите, стоит ли строить.' };
+---
+
+<Base lang={lang} page="cloud" title={T.title} description={T.description} tone="f-paper">
+  <Sky lang={lang} />
+  <Together lang={lang} />
+  <Follow lang={lang} />
+  <Show lang={lang} />
+  <Stays lang={lang} />
+  <End lang={lang} />
+</Base>

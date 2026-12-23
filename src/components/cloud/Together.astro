@@ -1,0 +1,170 @@
+---
+import small from '../../assets/atlas/cutouts-small.webp?url';
+import sheet from '../../assets/atlas/cutouts.webp?url';
+import type { Lang } from '../../i18n';
+import Hand from './Hand.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const T =
+  lang === 'en'
+    ? {
+        h2: 'One sea, six hands',
+        lead: 'You lead the shore, a friend puts up the mountains, a third one argues where the capital goes. Everybody sees the same map while it grows.',
+        hint: 'Press the water and drag: land will rise',
+        note: 'There are no real people behind Mira and Orso here: the page moves their hands.',
+        names: ['Mira', 'Orso'],
+        alt: 'Open sea on which three people raise islands with mountains, forests and towns',
+      }
+    : {
+        h2: 'Одно море, шесть рук',
+        lead: 'Вы ведёте берег, друг ставит горы, третий спорит, где быть столице. Все видят одну и ту же карту, пока она растёт.',
+        hint: 'Нажмите на воду и ведите: поднимется земля',
+        note: 'Настоящих людей за Мирой и Орсо здесь нет: их руки водит страница.',
+        names: ['Мира', 'Орсо'],
+        alt: 'Открытое море, на котором трое поднимают острова с горами, лесами и городами',
+      };
+---
+
+<section class="together f-sea" id="together" data-sheet={sheet} data-small={small}>
+  <canvas role="img" aria-label={T.alt}></canvas>
+  <div class="hands">
+    <Hand name={T.names[0]} color="#d9573a" ink="#fff4e6" />
+    <Hand name={T.names[1]} color="#a9c46c" ink="#1c2610" />
+  </div>
+  <div class="words">
+    <h2>{T.h2}</h2>
+    <div class="row">
+      <p class="lead">{T.lead}</p>
+      <p class="note"><b>{T.hint}</b> {T.note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .together {
+    position: relative;
+    height: max(100svh, 640px);
+    overflow: hidden;
+    color: var(--ink);
+    background:
+      radial-gradient(110% 34% at 50% 41%, rgba(217, 87, 58, 0.55), rgba(217, 87, 58, 0.14) 48%, transparent 74%),
+      linear-gradient(#101318 0%, #17161b 22%, #3a2320 41%, #2b1f1f 50%, #12324f 70%);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+    cursor: crosshair;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+  .ready canvas {
+    opacity: 1;
+  }
+  .hands {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .ready .hands {
+    opacity: 1;
+  }
+  .words {
+    position: relative;
+    padding: clamp(74px, 10vh, 112px) var(--side) 0;
+    pointer-events: none;
+  }
+  h2 {
+    font-size: clamp(2.9rem, min(9vw, 15vh), 10rem);
+    text-shadow: 0 2px 40px rgba(13, 15, 19, 0.55);
+  }
+  :global(.lang-ru) h2 {
+    font-size: clamp(2.5rem, min(7.8vw, 13.6vh), 8.8rem);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px clamp(28px, 5vw, 90px);
+    margin-top: clamp(16px, 2.4vh, 28px);
+  }
+  .lead {
+    flex: 1 1 26em;
+    max-width: 31em;
+    margin: 0;
+    color: #f3e7d6;
+    text-shadow: 0 1px 14px rgba(13, 15, 19, 0.9);
+  }
+  .note {
+    flex: 1 1 20em;
+    max-width: 30em;
+    margin: 0;
+    color: #f3e7d6;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    text-shadow: 0 1px 10px rgba(13, 15, 19, 0.95);
+  }
+  .note b {
+    display: block;
+    color: var(--parchment);
+    font-size: 1.15em;
+  }
+  .plain {
+    height: auto;
+    padding-bottom: var(--air);
+  }
+  .plain .note {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .together {
+      height: max(100svh, 700px);
+    }
+    .note {
+      font-size: 0.98rem;
+    }
+  }
+</style>
+
+<script>
+  const el = document.getElementById('together')!;
+  const canvas = el.querySelector('canvas')!;
+  const tags = [...el.querySelectorAll<HTMLElement>('.hand')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = async () => {
+    try {
+      const { openAtlas } = await import('../../scripts/atlas');
+      await openAtlas(canvas, {
+        sheet: Math.min(innerWidth, innerHeight) < 600 ? el.dataset.small! : el.dataset.sheet!,
+        lang: document.documentElement.lang,
+        world: 'cloud',
+        empty: true,
+        calm,
+        others: [[0.85, 0.34, 0.23], [0.66, 0.77, 0.42]],
+        onHands: (hands) =>
+          hands.forEach((h, i) => {
+            tags[i].style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`;
+          }),
+      });
+      el.classList.add('ready');
+    } catch (e) {
+      el.classList.add('plain');
+      console.warn('The map could not be drawn', e);
+    }
+  };
+  new IntersectionObserver(
+    ([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      start();
+    },
+    { rootMargin: '700px 0px' },
+  ).observe(el);
+</script>

@@ -1,0 +1,315 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../../i18n';
+import { PEOPLE } from '../../images';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const T =
+  lang === 'en'
+    ? {
+        h2: 'Hand out a link, and the town lights up',
+        lead: 'Anyone opens a map by its link, with no account: comes closer, walks the streets, looks into the yards. Here every light is a guest. You have a lantern too.',
+        author: 'See it as its author',
+        guests: 'Back to the guests',
+        seen: 'Brighter is where they stayed longer. This is how an author would learn what caught people.',
+        note: 'These guests are painted. Your own trail is real, and it never leaves this page.',
+        alt: 'A coastal town from above, with a river, a market square and streets, at night',
+      }
+    : {
+        h2: 'Отдайте ссылку, и город оживёт',
+        lead: 'По ссылке карту откроет любой, без регистрации: приблизит, пройдёт по улицам, заглянет во дворы. Здесь каждый огонёк – это гость. Фонарь есть и у вас.',
+        author: 'Посмотреть глазами автора',
+        guests: 'Вернуться к гостям',
+        seen: 'Светлее там, где задержались дольше. Так автор узнает, что людей зацепило.',
+        note: 'Гости здесь нарисованные. Ваш след настоящий, но дальше этой страницы он не уходит.',
+        alt: 'Приморский город сверху, ночью: река, рыночная площадь и улицы',
+      };
+---
+
+<section class="show f-night" id="show">
+  <Image src={PEOPLE.coast} alt={T.alt} width={1800} widths={[1200, 1800]} sizes="(max-width: 860px) 170vw, 100vw" loading="lazy" />
+  <canvas class="dark" aria-hidden="true"></canvas>
+  <canvas class="heat" aria-hidden="true"></canvas>
+  <div class="words">
+    <h2>{T.h2}</h2>
+    <p class="lead">{T.lead}</p>
+  </div>
+  <div class="ask">
+    <button class="btn" type="button" data-on={T.guests} data-off={T.author}>{T.author}</button>
+    <p aria-live="polite" data-on={T.seen} data-off={T.note}>{T.note}</p>
+  </div>
+</section>
+
+<style>
+  .show {
+    position: relative;
+    height: max(100svh, 760px);
+    overflow: hidden;
+    background: #0d1018;
+    color: var(--ink);
+  }
+  /* (the town's middle lies beside the words, and on a phone under them) */
+  .show > :global(img),
+  .heat {
+    position: absolute;
+    left: 0;
+    top: -14%;
+    width: 128%;
+    height: 128%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+  }
+  .dark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+  }
+  .heat {
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.9s;
+    pointer-events: none;
+  }
+  .author .heat {
+    opacity: 1;
+  }
+  /* (till the lights are lit the town is dark already) */
+  .show:not(.ready) > :global(img) {
+    filter: brightness(0.2) saturate(0.7);
+  }
+  /* (a shade under the words, for no light to drown them) */
+  .show::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba(9, 12, 22, 0.7), rgba(9, 12, 22, 0.45) 34%, transparent 56%);
+    pointer-events: none;
+  }
+  .words {
+    position: relative;
+    z-index: 1;
+    padding: calc(var(--air) * 0.7) var(--side) 0;
+    pointer-events: none;
+  }
+  h2 {
+    max-width: 12ch;
+    text-shadow: 0 2px 34px rgba(8, 10, 16, 0.9), 0 0 6px rgba(8, 10, 16, 0.5);
+  }
+  .lead {
+    max-width: 29em;
+    margin: clamp(18px, 2.4vw, 34px) 0 0;
+    text-shadow: 0 1px 12px rgba(8, 10, 16, 1), 0 0 4px rgba(8, 10, 16, 0.9);
+  }
+  .ask {
+    position: absolute;
+    z-index: 1;
+    left: var(--side);
+    right: var(--side);
+    bottom: 104px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 26px;
+    pointer-events: none;
+  }
+  .btn {
+    pointer-events: auto;
+  }
+  .ask p {
+    flex: 1 1 18em;
+    max-width: 34em;
+    margin: 0;
+    line-height: 1.35;
+    text-shadow: 0 1px 10px rgba(8, 10, 16, 1), 0 0 4px rgba(8, 10, 16, 0.9);
+  }
+  @media (max-width: 860px) {
+    .show {
+      height: max(100svh, 780px);
+    }
+    .show::after {
+      background: linear-gradient(rgba(9, 12, 22, 0.72), rgba(9, 12, 22, 0.6) 36%, transparent 52%, transparent 66%, rgba(9, 12, 22, 0.6) 82%);
+    }
+    .show > :global(img),
+    .heat {
+      top: 0;
+      width: 100%;
+      height: 132%;
+      object-position: 43% 50%;
+    }
+  }
+</style>
+
+<script>
+  const el = document.getElementById('show')!;
+  const pic = el.querySelector<HTMLImageElement>('img')!;
+  const canvas = el.querySelector<HTMLCanvasElement>('.dark')!;
+  const heat = el.querySelector<HTMLCanvasElement>('.heat')!;
+  const g = canvas.getContext('2d')!, hg = heat.getContext('2d')!;
+  const button = el.querySelector('button')!;
+  const says = el.querySelector<HTMLElement>('.ask p')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the town's streets, by their crossings (in points of a picture 1300 x 866)
+  const PW = 1300, PH = 866;
+  const at = [[555, 360], [650, 325], [722, 352], [715, 408], [610, 440], [600, 385], [380, 320], [180, 268], [0, 215], [566, 305], [500, 190], [430, 95], [385, 0], [710, 205], [780, 110], [838, 0], [615, 188], [605, 80], [615, 0], [800, 305], [880, 262], [975, 200], [1090, 110], [1195, 0], [940, 110], [870, 0], [735, 190], [856, 290], [840, 435], [1000, 463], [1095, 460], [1205, 435], [1300, 425], [1140, 540], [1200, 620], [1295, 725], [1295, 545], [597, 505], [575, 600], [550, 690], [520, 490], [430, 520], [360, 570], [690, 525], [770, 610], [865, 710], [460, 700], [330, 780], [220, 865], [548, 780], [540, 865], [620, 670], [690, 750], [800, 865], [160, 400], [175, 570], [450, 235], [355, 150], [300, 78], [250, 0], [205, 110], [75, 140], [410, 48]];
+  const streets = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [0, 6], [6, 7], [7, 8], [0, 9], [9, 10], [10, 11], [11, 12], [1, 13], [13, 14], [14, 15], [10, 16], [16, 13], [16, 17], [17, 18], [2, 19], [19, 20], [20, 21], [21, 22], [22, 23], [21, 24], [24, 25], [13, 26], [26, 19], [20, 27], [27, 28], [3, 28], [28, 29], [29, 30], [30, 31], [31, 32], [30, 33], [33, 34], [34, 35], [33, 36], [4, 37], [37, 38], [38, 39], [37, 40], [40, 41], [41, 42], [37, 43], [43, 44], [44, 45], [3, 43], [39, 46], [46, 47], [47, 48], [39, 49], [49, 50], [39, 51], [51, 52], [52, 53], [7, 54], [54, 55], [6, 56], [56, 57], [57, 58], [58, 59], [58, 60], [60, 61], [58, 62]];
+  /** Where one likes to stop: the market, the bridge, the monastery, the garden, the quay. */
+  const sights = new Set([5, 38, 29, 13, 41, 56, 39, 21]);
+  const ways = at.map((_, i) => streets.flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : [])));
+
+  let W = 0, H = 0, author = 0, want = 0, time = 0;
+  /** The picture's box in the view: what is drawn on the town is drawn by it. */
+  let box = { x: 0, y: 0, k: 1 };
+  const K = Math.min(1, devicePixelRatio * 0.5);
+  const light = (r: number, stops: [number, string][]) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = r * 2;
+    const q = c.getContext('2d')!, d = q.createRadialGradient(r, r, 0, r, r, r);
+    for (const [p, col] of stops) d.addColorStop(p, col);
+    q.fillStyle = d;
+    q.fillRect(0, 0, r * 2, r * 2);
+    return c;
+  };
+  const hole = light(128, [[0, 'rgba(0,0,0,.95)'], [0.3, 'rgba(0,0,0,.72)'], [0.65, 'rgba(0,0,0,.24)'], [1, 'rgba(0,0,0,0)']]);
+  const glow = light(128, [[0, 'rgba(255,190,96,.3)'], [0.35, 'rgba(240,150,60,.12)'], [1, 'rgba(220,120,40,0)']]);
+  const spark = light(16, [[0, 'rgba(255,250,232,1)'], [0.3, 'rgba(255,214,130,.95)'], [1, 'rgba(255,170,60,0)']]);
+
+  // how long people looked at each spot, small: it is what the author sees
+  const HW = 260, HH = 173;
+  heat.width = HW;
+  heat.height = HH;
+  const looked = new Float32Array(HW * HH);
+  const colors = hg.createImageData(HW, HH);
+  const look = (px: number, py: number, r: number, much: number) => {
+    const cx = (px / PW) * HW, cy = (py / PH) * HH, n = Math.ceil(r * 2.2);
+    for (let y = Math.max(0, Math.floor(cy - n)); y <= Math.min(HH - 1, cy + n); y++)
+      for (let x = Math.max(0, Math.floor(cx - n)); x <= Math.min(HW - 1, cx + n); x++) looked[y * HW + x] += much * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r));
+  };
+  const paint = () => {
+    for (let i = 0; i < looked.length; i++) {
+      const v = 1 - Math.exp(-looked[i] * 0.13), k = i * 4;
+      colors.data[k] = 255 * Math.min(1, v * 1.75);
+      colors.data[k + 1] = 235 * Math.min(1, v ** 1.7 * 1.15);
+      colors.data[k + 2] = 190 * v ** 4;
+      colors.data[k + 3] = 255;
+    }
+    hg.putImageData(colors, 0, 0);
+  };
+
+  const guests = Array.from({ length: 74 }, (_, i) => {
+    const [from, to] = streets[(i * 7) % streets.length];
+    return { from, to, t: Math.random(), pace: 9 + Math.random() * 13, stay: 0, side: (Math.random() - 0.5) * 14, size: 0.75 + Math.random() * 0.5, x: 0, y: 0, seed: i * 1.7 };
+  });
+  const me = { x: 0, y: 0, on: 0 };
+  let since = 0;
+  const walk = (dt: number) => {
+    time += dt;
+    for (const q of guests) {
+      const a = at[q.from], b = at[q.to], far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      if (q.stay > 0) q.stay -= dt;
+      else if ((q.t += (q.pace * dt) / far) >= 1) {
+        // at a crossing: stop to look, then go on by any street but the one just walked
+        if (sights.has(q.to) && Math.random() < 0.6) q.stay = 2 + Math.random() * 7;
+        const on = ways[q.to].filter((n) => n !== q.from);
+        [q.from, q.to, q.t] = [q.to, on.length ? on[Math.floor(Math.random() * on.length)] : q.from, 0];
+      }
+      const s = at[q.from], e = at[q.to], l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1, idle = q.stay > 0 ? 1 : 0;
+      const x = s[0] + (e[0] - s[0]) * q.t - ((e[1] - s[1]) / l) * q.side + Math.sin(time * 0.6 + q.seed) * 16 * idle, y = s[1] + (e[1] - s[1]) * q.t + ((e[0] - s[0]) / l) * q.side + Math.cos(time * 0.5 + q.seed * 2) * 12 * idle;
+      const k = q.x ? 1 - Math.exp(-dt * 2.5) : 1;
+      q.x += (x - q.x) * k;
+      q.y += (y - q.y) * k;
+    }
+    if ((since += dt) > 0.12) {
+      for (const q of guests) look(q.x, q.y, 3.2, 0.16 * since);
+      if (me.on) look(me.x, me.y, 5, 0.9 * since);
+      for (let i = 0; i < looked.length; i++) looked[i] *= 1 - 0.008 * since;
+      since = 0;
+      if (author > 0.01 || want) paint();
+    }
+  };
+  // the town has been open for a while before the reader comes
+  for (let i = 0; i < 700; i++) walk(0.25);
+
+  const size = () => {
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    canvas.width = Math.round(W * K);
+    canvas.height = Math.round(H * K);
+    const w = pic.offsetWidth, h = pic.offsetHeight, k = Math.max(w / PW, h / PH);
+    const [px, py] = getComputedStyle(pic).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+    box = { x: pic.offsetLeft + (w - PW * k) * px, y: pic.offsetTop + (h - PH * k) * py, k };
+  };
+  const draw = () => {
+    const w = canvas.width, h = canvas.height, r = Math.max(44, 62 * box.k) * K;
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = `rgba(9, 12, 22, ${0.86 - author * 0.18})`;
+    g.fillRect(0, 0, w, h);
+    const lanterns = guests.map((q) => ({ x: (box.x + q.x * box.k) * K, y: (box.y + q.y * box.k) * K, r: r * q.size * (0.95 + 0.05 * Math.sin(time * 7 + q.seed * 9)), a: 1 - author }));
+    lanterns.push({ x: (box.x + me.x * box.k) * K, y: (box.y + me.y * box.k) * K, r: r * 2.6, a: me.on * (1 - author * 0.6) });
+    g.globalCompositeOperation = 'destination-out';
+    for (const l of lanterns) {
+      g.globalAlpha = l.a;
+      g.drawImage(hole, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+    }
+    g.globalCompositeOperation = 'source-over';
+    for (const l of lanterns) {
+      g.globalAlpha = l.a;
+      g.drawImage(glow, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+      const d = 13 * K;
+      g.drawImage(spark, l.x - d / 2, l.y - d / 2, d, d);
+    }
+  };
+  const aim = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    me.x = (e.clientX - b.left - box.x) / box.k;
+    me.y = (e.clientY - b.top - box.y) / box.k;
+    me.on = 1;
+    if (calm) draw();
+  };
+  canvas.addEventListener('pointermove', aim);
+  canvas.addEventListener('pointerdown', aim);
+  button.addEventListener('click', () => {
+    want = want ? 0 : 1;
+    el.classList.toggle('author', !!want);
+    button.textContent = want ? button.dataset.on! : button.dataset.off!;
+    says.textContent = want ? says.dataset.on! : says.dataset.off!;
+    paint();
+    if (calm) {
+      author = want;
+      draw();
+    }
+  });
+
+  let seen = false, last = 0;
+  const frame = (now: number) => {
+    if (!seen || calm) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    walk(dt);
+    author += (want - author) * (1 - Math.exp(-dt * 4));
+    draw();
+  };
+  new ResizeObserver(() => {
+    size();
+    draw();
+    el.classList.add('ready');
+  }).observe(canvas);
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !seen) {
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+    seen = e.isIntersecting;
+  }).observe(el);
+</script>

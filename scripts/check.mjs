@@ -5,6 +5,8 @@ import { join } from 'node:path';
 
 const DIST = 'dist';
 const SITE = 'https://mercurial20.github.io';
+/** Pages that are there but told of nowhere: no other page, no map of the site and no file for assistants leads to them. */
+const HIDDEN = ['cloud/index.html', 'ru/cloud/index.html'];
 const wrong = [];
 const say = (where, what) => wrong.push(`${where}: ${what}`);
 
@@ -55,7 +57,13 @@ for (const [f, text] of Object.entries(files)) for (const re of STALE) if (f !==
 const map = readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8');
 const urls = [...map.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
 for (const u of urls) if (!u.includes('<lastmod>')) say('sitemap-0.xml', `no date: ${u.slice(0, 80)}`);
-for (const f of pages) if (f !== '404.html' && !map.includes(`<loc>${SITE}/${f.replace(/index\.html$/, '')}</loc>`)) say('sitemap-0.xml', `does not hold ${f}`);
+for (const f of pages) if (f !== '404.html' && !HIDDEN.includes(f) && !map.includes(`<loc>${SITE}/${f.replace(/index\.html$/, '')}</loc>`)) say('sitemap-0.xml', `does not hold ${f}`);
+
+for (const f of HIDDEN) {
+  if (!html[f]) say(f, 'is not built');
+  const path = '/' + f.replace(/index\.html$/, '');
+  for (const [other, text] of Object.entries({ ...files, 'sitemap-0.xml': map })) if (!HIDDEN.includes(other) && new RegExp(`(?<!/ru)${path}`).test(text)) say(other, `tells of a page that is not to be told of: ${path}`);
+}
 
 if (wrong.length) {
   console.error(wrong.join('\n'));

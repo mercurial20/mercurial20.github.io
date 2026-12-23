@@ -1,0 +1,102 @@
+---
+import type { Lang } from '../../i18n';
+import Act from '../Act.astro';
+import Terms from '../Terms.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const T: { more: string; moreLead: string; items: [string, string][]; free: string; freeText: string[]; cloud: string; cloudText: string[]; price: string; priceText: string[] } =
+  lang === 'en'
+    ? {
+        more: 'And a few more thoughts',
+        moreLead: 'None of this is promised. These are things we are weighing.',
+        items: [
+          ['One map on all your devices', 'Begun on a computer, gone on with on a tablet. Today a map is carried between them as a file.'],
+          ['A copy that makes itself', 'The map lies not in the browser alone, and clearing the history does it no harm.'],
+          ['Who may do what', 'One draws and the others watch. Or everybody draws.'],
+          ['Words from the guests', 'Comments under a map, for those who want to show their work.'],
+        ],
+        free: 'Loremapper stays as\u00a0it\u00a0is',
+        freeText: ['Free, open source, no account, your maps in your own browser.', 'Everything new for maps comes here first.'],
+        cloud: 'Cloud would stand beside it',
+        cloudText: ['A site of its own, with an account.', 'In it only what cannot do without a server: shared maps, playing together, showing by a link.'],
+        price: 'What will it cost?',
+        priceText: ['We do not know yet, and will not pretend to. Servers cost money, so some of Cloud will most likely be paid.', 'We would like to begin with what is free.'],
+      }
+    : {
+        more: 'И ещё несколько мыслей',
+        moreLead: 'Ничего из этого мы не обещаем. Это то, над чем думаем.',
+        items: [
+          ['Одна карта на всех устройствах', 'Начали на компьютере, продолжили на планшете. Сейчас карту между ними переносят файлом.'],
+          ['Копия, которая делается сама', 'Карта лежит не только в браузере, и очистка истории ей не страшна.'],
+          ['Кому что можно', 'Один рисует, остальные смотрят. Или рисуют все.'],
+          ['Слова от гостей', 'Отзывы под картой для тех, кто хочет показать свою работу.'],
+        ],
+        free: 'Loremapper остаётся каким\u00a0был',
+        freeText: ['Бесплатный, с открытым кодом, без регистрации, карты в вашем браузере.', 'Всё новое для карт появляется сначала здесь.'],
+        cloud: 'Cloud встал бы рядом',
+        cloudText: ['Отдельный сайт, со входом по аккаунту.', 'В нём только то, чему не обойтись без сервера: общие карты, игра вместе, показ по ссылке.'],
+        price: 'Сколько это будет стоить?',
+        priceText: ['Пока не знаем и делать вид не будем. Серверы стоят денег, поэтому часть Cloud, скорее всего, будет платной.', 'Начать хочется с бесплатного.'],
+      };
+---
+
+<Act h2={T.more} tone="f-moss" id="more">
+  <p class="lead">{T.moreLead}</p>
+  <Terms slot="more" items={T.items} />
+</Act>
+<section class="two" id="stays">
+  <div class="f-amber">
+    <h2>{T.free}</h2>
+    {T.freeText.map((p) => <p class="lead">{p}</p>)}
+  </div>
+  <div class="f-sea">
+    <h2>{T.cloud}</h2>
+    {T.cloudText.map((p) => <p class="lead">{p}</p>)}
+  </div>
+</section>
+<Act h2={T.price} tone="f-paper" id="price">
+  {T.priceText.map((p) => <p class="lead">{p}</p>)}
+</Act>
+
+<style>
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .two > div {
+    padding: calc(var(--air) * 0.7) clamp(28px, 4.4vw, 84px);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .two > :first-child {
+    padding-left: var(--side);
+  }
+  .two > :last-child {
+    padding-right: var(--side);
+  }
+  .two h2 {
+    max-width: 9ch;
+    margin-bottom: 0.5em;
+    font-size: clamp(2.4rem, 5.2vw, 6rem);
+  }
+  .two p {
+    max-width: 26em;
+  }
+  .two p:last-child {
+    margin-bottom: 0;
+  }
+  @media (max-width: 860px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .two > div {
+      padding: 68px var(--side);
+    }
+    .two h2 {
+      max-width: 15ch;
+    }
+  }
+</style>
